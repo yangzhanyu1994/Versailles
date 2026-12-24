@@ -751,6 +751,11 @@ public final class ShellModel {
         return .preparationFailed
     }
 
+    /// MiniCPM-o 5.5 settings saved for this model, for the app target that cannot see `defaults`.
+    public func loadedMiniCPMSettings() -> MiniCPMRealtimeSettings {
+        MiniCPMRealtimeSettings.load(from: defaults)
+    }
+
     func refreshMiniCPM() async {
         minicpmSettings = MiniCPMRealtimeSettings.load(from: defaults)
         minicpmDiagnostic = MiniCPMRealtimeSettings.loadDiagnostic(from: defaults)

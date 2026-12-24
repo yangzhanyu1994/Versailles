@@ -535,7 +535,7 @@ final class AppComposition {
             invocation.shortcutPressed()
             return
         }
-        let minicpm = MiniCPMRealtimeSettings.load(from: model.defaults)
+        let minicpm = model.loadedMiniCPMSettings()
         if minicpm.enabled, !textOnly, said == nil, !practice, voiceTest == nil {
             startMiniCPM(settings: minicpm, holdToTalk: holdToTalk)
             return
