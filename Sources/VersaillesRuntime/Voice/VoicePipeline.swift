@@ -204,9 +204,15 @@ public actor VoicePipeline {
         dependencies: Dependencies,
         configuration: VoiceEndpointingConfiguration = .load()
     ) {
+        // A remote recognizer has to receive the tail and return a final frame.
+        // PendingTranscripts wakes immediately on a final, even with a longer deadline.
+        var settings = configuration
+        if dependencies.speechToText is DoubaoASR {
+            settings.finalDrainTimeout = max(settings.finalDrainTimeout, .seconds(3))
+        }
         self.init(
             dependencies: dependencies,
-            configuration: configuration,
+            configuration: settings,
             clock: ContinuousVoicePipelineClock()
         )
     }

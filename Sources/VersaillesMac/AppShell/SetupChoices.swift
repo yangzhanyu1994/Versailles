@@ -38,7 +38,7 @@ struct PermissionRows: View {
                             }.buttonStyle(.plain).foregroundStyle(Color.setupAccent).accessibilityLabel(item.openSettingsLabel + " · " + item.title)
                             if item.status == .notDetermined || item.status == .unknown {
                                 Button(appText("Solicitar", "Request", chinese: "请求授权")) { model.perform { await model.request(item.permission) } }
-                                    .accessibilityLabel(appText("Solicitar ", "Request ") + item.title)
+                                    .accessibilityLabel(appText("Solicitar ", "Request ", chinese: "请求授权使用") + item.title)
                             }
                         }.fixedSize()
                     }
@@ -50,7 +50,7 @@ struct PermissionRows: View {
                 .onChange(of: granted) { _, enabled in
                     guard enabled else { return }
                     let question = PermissionHelp.question(for: item, onboarding: onboarding).map { ". " + $0 } ?? ""
-                    AccessibilityNotification.Announcement(item.title + appText(" concedida", " granted") + question).post()
+                    AccessibilityNotification.Announcement(item.title + appText(" concedida", " granted", chinese: "权限已开启") + question).post()
                 }
                 Divider()
             }
@@ -82,7 +82,7 @@ struct VoiceChoices: View {
                                  use: { model.perform { try await model.choose(.parakeetLocal) } }, remove: control.remove)
                         .disabled(!option.isAvailableNow || control.pendingRemoval)
                         .task { await control.observe() }
-                    if !option.isAvailableNow { Text(appText("Requer um Mac com Apple Silicon e Neural Engine.", "Requires a Mac with Apple silicon and the Neural Engine.")).font(.caption) }
+                    if !option.isAvailableNow { Text(appText("Requer um Mac com Apple Silicon e Neural Engine.", "Requires a Mac with Apple silicon and the Neural Engine.", chinese: "需要配备神经网络引擎的 Apple 芯片 Mac。")).font(.caption) }
                     if VoiceAlwaysReadyRow.isVisible(
                         onboarding: onboarding,
                         selectedEngine: model.state.selectedSpeechEngine,
@@ -115,10 +115,10 @@ struct VoiceChoices: View {
                 }
             }
             if model.state.selectedSpeechEngine == .cloudBYOK {
-                Text(appText("Seu áudio será enviado ao provedor. Adicione e ative OpenAI Speech-to-Text em Provedores.", "Your audio will be sent to the provider. Add and turn on OpenAI Speech-to-Text in Providers."))
+                Text(appText("Seu áudio será enviado ao provedor. Adicione e ative OpenAI Speech-to-Text em Provedores.", "Your audio will be sent to the provider. Add and turn on OpenAI Speech-to-Text in Providers.", chinese: "你的语音将发送给云端服务商。请在“服务商”中添加并启用豆包流式语音识别或 OpenAI 语音识别。"))
             }
         }
-        Toggle(appText("Modo silencioso · desativar respostas faladas", "Silent mode · turn off spoken replies"),
+        Toggle(appText("Modo silencioso · desativar respostas faladas", "Silent mode · turn off spoken replies", chinese: "静音模式 · 关闭语音回复"),
                isOn: Binding(get: { model.silent }, set: model.mute))
             .accessibilityLabel(appText("Modo silencioso", "Silent mode", chinese: "静音模式")).disabled(model.busy)
         if !onboarding {
@@ -143,7 +143,7 @@ private struct MicrophonePreview: View {
     private static let stopLabel = appText("Parar teste", "Stop Test", chinese: "停止测试")
     private static let testLabel = appText("Testar microfone", "Test Microphone", chinese: "测试麦克风")
     private static let deniedLabel = appText("Microfone sem permissão", "Microphone not allowed", chinese: "未获准使用麦克风")
-    private static let failedLabel = appText("Não foi possível testar o microfone.", "Couldn't test the microphone.")
+    private static let failedLabel = appText("Não foi possível testar o microfone.", "Couldn't test the microphone.", chinese: "无法测试麦克风。")
 
     var body: some View {
         HStack {
@@ -213,7 +213,7 @@ struct PermissionDial: View {
             }
         }
         .frame(width: 110, height: 110).padding(6)
-        .accessibilityElement().accessibilityLabel(appText("\(count) de 5 permissões concedidas", "\(count) of 5 permissions granted"))
+        .accessibilityElement().accessibilityLabel(appText("\(count) de 5 permissões concedidas", "\(count) of 5 permissions granted", chinese: "已获得 \(count) 项权限，共 5 项"))
     }
 }
 

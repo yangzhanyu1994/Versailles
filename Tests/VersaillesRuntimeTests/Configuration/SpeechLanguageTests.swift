@@ -102,3 +102,11 @@ struct SpeechLanguageTests {
         #expect(said("en-US") == "macOS is showing a system permission request. Answer it, then ask me again.")
     }
 }
+
+@Test func chineseOnboarding() {
+    let locale = OnboardingLocale.system(preferredLanguages: ["zh-Hans-SG"])
+    #expect(locale == .zhHans)
+    #expect(OnboardingStrings.stepTitle(.permissions, locale: locale) == "权限")
+    #expect(OnboardingStrings.demoCommand(locale: locale) == "打开计算器")
+    #expect(OnboardingStrings.testConnectionLabel(locale: locale) == "测试连接")
+}

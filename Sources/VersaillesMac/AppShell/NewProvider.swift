@@ -4,7 +4,7 @@ import VersaillesProviders
 import VersaillesRuntime
 
 enum NewProvider: String, CaseIterable {
-    case chatGPT, claudeCode, openCode, quebraGalho, quebraGalhoAnthropic, openAI, anthropic, deepSeek
+    case chatGPT, claudeCode, openCode, quebraGalho, quebraGalhoAnthropic, openAI, anthropic, deepSeek, modelBest
 
     var title: String {
         switch self {
@@ -13,6 +13,7 @@ enum NewProvider: String, CaseIterable {
         case .openCode: "OpenCode"
         case .quebraGalho: "QuebraGalho"
         case .quebraGalhoAnthropic: appText("QuebraGalho (formato Anthropic)", "QuebraGalho (Anthropic format)", chinese: "QuebraGalho（Anthropic 格式）")
+        case .modelBest: appText("ModelBest", "ModelBest", chinese: "面壁智能（ModelBest）")
         case .deepSeek: "DeepSeek"
         case .openAI: appText("Compatível com OpenAI", "OpenAI Compatible", chinese: "兼容 OpenAI 的服务")
         case .anthropic: appText("Compatível com Anthropic", "Anthropic Compatible", chinese: "兼容 Anthropic 的服务")
@@ -79,7 +80,9 @@ struct NewProviderEditor: View {
             if kind == .chatGPT {
                 ChatGPTSignInControl(model: model.chatGPT)
             } else {
-                if kind == .deepSeek {
+                if kind == .modelBest {
+                    Text(verbatim: ProvidersConfiguration.modelBestEndpoint).foregroundStyle(Color.setupSecondary)
+                } else if kind == .deepSeek {
                     Text(verbatim: ProvidersConfiguration.deepSeekEndpoint).foregroundStyle(Color.setupSecondary)
                 } else if let endpoint = kind.preset?.baseURL?.absoluteString {
                     Text(verbatim: endpoint).foregroundStyle(Color.setupSecondary)
@@ -92,9 +95,10 @@ struct NewProviderEditor: View {
                     .font(.caption).foregroundStyle(Color.setupSecondary)
                 if let preset = kind.preset { ProviderKeyLink(entry: preset) }
             }
+            if kind == .modelBest { ModelBestPicker(name: $selected) }
             if kind == .deepSeek { DeepSeekPicker(name: $selected, effort: $effort) }
             ProviderModelField(model: model, name: $selected, canList: true,
-                               discoveryKey: kind == .deepSeek ? key : "",
+                               discoveryKey: kind == .deepSeek || kind == .modelBest ? key : "",
                                listingEnabled: kind != .chatGPT || model.chatGPT.isConnected) {
                 (try entry(listing: true), draftKey)
             }.id(kind == .chatGPT ? String(model.chatGPT.isConnected) : address + "|" + title)
@@ -102,7 +106,14 @@ struct NewProviderEditor: View {
                 .buttonStyle(SetupButtonStyle(prominent: kind != .chatGPT || model.chatGPT.isConnected))
                 .disabled(selected.isEmpty)
         }
-        .dobraSurface().onAppear { if selected.isEmpty { selected = kind == .deepSeek ? DeepSeekModels.flash : kind.preset?.model ?? "" } }.onDisappear { key = "" }
+        .dobraSurface().onAppear {
+            guard selected.isEmpty else { return }
+            switch kind {
+            case .deepSeek: selected = DeepSeekModels.flash
+            case .modelBest: selected = ProvidersConfiguration.modelBestText
+            default: selected = kind.preset?.model ?? ""
+            }
+        }.onDisappear { key = "" }
     }
 
     private var draftKey: Secret? {
@@ -178,6 +189,21 @@ final class ModelListing {
         error = nil
         request = nil
         catalog = nil
+    }
+}
+
+struct ModelBestPicker: View {
+    @Binding var name: String
+
+    var body: some View {
+        HStack {
+            Button("MiniCPM5") { name = ProvidersConfiguration.modelBestText }
+            Button("MiniCPM-V") { name = ProvidersConfiguration.modelBestVision }
+            Text(ConfiguredProvider.modelBestSupportsImages(name)
+                 ? appText("Texto e imagens", "Text and images", chinese: "支持文字和图片")
+                 : appText("Só texto", "Text only", chinese: "仅发送文字"))
+                .font(.caption)
+        }
     }
 }
 

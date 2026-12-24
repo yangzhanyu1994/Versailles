@@ -10,6 +10,7 @@ public enum ConfiguredProviderType: String, CaseIterable, Hashable, Codable, Sen
     case gemini
     case anthropic
     case openAISpeech
+    case doubaoASR
     case apple
     /// The person's own ChatGPT plan, through "Sign in with ChatGPT".
     case chatGPTSubscription
@@ -23,6 +24,7 @@ public enum ConfiguredProviderType: String, CaseIterable, Hashable, Codable, Sen
             return .decision
         case .openAICompatible, .gemini, .anthropic, .chatGPTSubscription, .claudeCodeSubscription:
             return .generator
+        case .doubaoASR: return .speechToText
         case .openAISpeech, .apple:
             return .speechToText
         }
@@ -36,6 +38,7 @@ public enum ConfiguredProviderType: String, CaseIterable, Hashable, Codable, Sen
         case .openAICompatible: return "OpenAI Compatible"
         case .gemini: return "Google Gemini"
         case .anthropic: return "Anthropic"
+        case .doubaoASR: return appText("Doubao · reconhecimento de fala", "Doubao · streaming recognition", chinese: "豆包 · 流式语音识别")
         case .openAISpeech: return "OpenAI Speech"
         case .apple: return "Apple Speech"
         case .chatGPTSubscription: return ChatGPTSubscriptionGenerator.Configuration.defaultDisplayName
@@ -103,7 +106,7 @@ public struct ConfiguredProvider: Hashable, Codable, Sendable {
     public var baseURL: URL?
     public var model: String {
         didSet {
-            if isDeepSeekPreset { refreshDeepSeekCapabilities() }
+            if isDeepSeekPreset || isModelBestPreset { refreshPresetCapabilities() }
         }
     }
 
@@ -116,9 +119,20 @@ public struct ConfiguredProvider: Hashable, Codable, Sendable {
         type == .openAICompatible && options["preset"] == "deepseek"
     }
 
-    mutating func refreshDeepSeekCapabilities() {
+    public var isModelBestPreset: Bool {
+        type == .openAICompatible && options["preset"] == "modelbest"
+    }
+
+    public static func modelBestSupportsImages(_ id: String) -> Bool {
+        ["MiniCPM-V-4.7-1B", "MiniCPM-V-4.7-35B-A3B", "MiniCPM-V-4.5-9B",
+         "MiniCPM-V-4.6-1B", "MiniCPM-O-4.5-9B"].contains(id)
+    }
+
+    mutating func refreshPresetCapabilities() {
         capabilities = [.textInput, .textGeneration, .streamingOutput]
-        if DeepSeekModels.supportsImages(model) { capabilities.insert(.imageInput) }
+        if isModelBestPreset ? Self.modelBestSupportsImages(model) : DeepSeekModels.supportsImages(model) {
+            capabilities.insert(.imageInput)
+        }
     }
     public var secretRef: SecretRef?
     public var limits: ProviderLimits?
@@ -187,6 +201,7 @@ public struct ConfiguredProvider: Hashable, Codable, Sendable {
             return .decision
         case .openAICompatible, .gemini, .anthropic, .chatGPTSubscription, .claudeCodeSubscription:
             return .generator
+        case .doubaoASR: return .speechToText
         case .openAISpeech, .apple:
             if capabilities.contains(.textToSpeech),
                !capabilities.contains(.speechToText),
@@ -439,6 +454,15 @@ public extension ConfiguredProvider {
             secretRef: SecretRef(name: "provider.anthropic.apiKey"),
             limits: ProviderLimits(maxOutputTokens: AnthropicGenerator.defaultMaxOutputTokens, timeoutSeconds: 60),
             options: ["apiVersion": apiVersion]
+        )
+    }
+
+    static func doubaoASR() -> ConfiguredProvider {
+        ConfiguredProvider(
+            id: ProviderID(rawValue: "doubao-asr"), type: .doubaoASR,
+            capabilities: [.speechToText, .streamingSpeechToText, .audioInput],
+            priority: 50, enabled: false, model: "volc.seedasr.sauc.duration",
+            secretRef: SecretRef(name: "provider.doubao-asr.apiKey")
         )
     }
 

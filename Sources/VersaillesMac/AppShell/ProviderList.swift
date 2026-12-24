@@ -338,7 +338,7 @@ final class ProviderReorderCoordinator {
         animatingKeyboardMove = !reducedMotion
         keyboardAnimationResetTask?.cancel()
         _ = enqueuePersistMove(providerID: providerID, to: target, model: model)
-        AccessibilityNotification.Announcement(appText("\(name), posição \(target + 1) de \(count)", "\(name), position \(target + 1) of \(count)")).post()
+        AccessibilityNotification.Announcement(appText("\(name), posição \(target + 1) de \(count)", "\(name), position \(target + 1) of \(count)", chinese: "\(name)，第 \(target + 1) 项，共 \(count) 项")).post()
         keyboardAnimationResetTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(360))
             guard !Task.isCancelled else { return }
@@ -397,7 +397,7 @@ final class ProviderReorderCoordinator {
                 try await model.flow.persist()
                 return true
             } catch {
-                model.notice = appText("Não foi possível salvar. Confira os dados, as permissões e o acesso às Chaves.", "Couldn't save. Check the details, the permissions, and access to the keychain.")
+                model.notice = appText("Não foi possível salvar. Confira os dados, as permissões e o acesso às Chaves.", "Couldn't save. Check the details, the permissions, and access to the keychain.", chinese: "无法保存，请检查填写的内容、权限和钥匙串访问设置。")
                 return false
             }
         }
@@ -807,8 +807,8 @@ private struct ProviderRow: View {
         .focusable()
         .onKeyPress(.upArrow) { move(-1); return .handled }
         .onKeyPress(.downArrow) { move(1); return .handled }
-        .accessibilityLabel(appText("Ordenar ", "Reorder ") + name)
-        .accessibilityValue(appText("Posição \(visualIndex + 1) de \(count)", "Position \(visualIndex + 1) of \(count)"))
+        .accessibilityLabel(appText("Ordenar ", "Reorder ", chinese: "调整顺序 ") + name)
+        .accessibilityValue(appText("Posição \(visualIndex + 1) de \(count)", "Position \(visualIndex + 1) of \(count)", chinese: "第 \(visualIndex + 1) 项，共 \(count) 项"))
         .accessibilityAdjustableAction { direction in move(direction == .increment ? 1 : -1) }
         .accessibilityAction(named: appText("Mover para cima", "Move Up", chinese: "上移")) {
             if visualIndex > 0 { move(-1) }
@@ -892,18 +892,27 @@ private struct ProviderEditor: View {
             if let plan = entry.openCodePlan {
                 OpenCodePlanField(plan: plan) { draft.entry = draft.entry.paid(by: $0) }
             }
+            if entry.type == .doubaoASR {
+                Text(appText("Use a chave do novo console de voz e escolha o recurso contratado. Ative para enviar áudio à Doubao. Pode haver cobrança.",
+                             "Use the new voice console API key and your subscribed resource. Enabling sends audio to Doubao. Charges may apply.",
+                             chinese: "填写新版豆包语音控制台的 API 密钥，选择已开通的资源 ID。启用云端识别后，语音将发送给豆包，可能产生费用。"))
+                    .font(.caption)
+            }
+            if fields.entry.isModelBestPreset { ModelBestPicker(name: $fields.entry.model) }
             if fields.entry.isDeepSeekPreset { DeepSeekPicker(name: $fields.entry.model, effort: $fields.entry.deepSeekEffort) }
             ProviderModelField(model: model, name: $fields.entry.model, canList: entry.type != .apple && (entry.type != .jev || entry.sharedKeyService != nil),
-                               discoveryKey: entry.isDeepSeekPreset ? fields.key : "",
+                               discoveryKey: entry.isDeepSeekPreset || entry.isModelBestPreset ? fields.key : "",
                                listingEnabled: canConnect, providerID: entry.id) {
                 (fields.entry, draft.draftKey)
             }
             HStack {
                 Button(appText("Salvar", "Save", chinese: "保存")) { submit(.save) }.buttonStyle(SetupButtonStyle(prominent: true))
-                Button(entry.needsPaidTest ? appText("Testar localmente", "Test Locally", chinese: "在本机测试") : OnboardingStrings.testConnectionLabel(locale: model.state.locale)) {
-                    submit(.test)
-                }.disabled(!entry.enabled || !canConnect)
-                if changed { Text(testSaves).font(.caption) }
+                if entry.type != .doubaoASR {
+                    Button(entry.needsPaidTest ? appText("Testar localmente", "Test Locally", chinese: "在本机测试") : OnboardingStrings.testConnectionLabel(locale: model.state.locale)) {
+                        submit(.test)
+                    }.disabled(!entry.enabled || !canConnect)
+                    if changed { Text(testSaves).font(.caption) }
+                }
             }
             if entry.needsPaidTest {
                 realCall(entry)

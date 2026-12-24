@@ -87,7 +87,7 @@ public final class ShellModel {
     }
 
     static let presets = ProvidersConfiguration.defaults.providers + [
-        ConfiguredProvider.openAISpeechToText(enabled: true), .openAITextToSpeech(enabled: true)
+        ConfiguredProvider.doubaoASR(), .openAISpeechToText(enabled: true), .openAITextToSpeech(enabled: true)
     ]
 
     var remainingPresets: [ConfiguredProvider] {
@@ -168,7 +168,7 @@ public final class ShellModel {
             ShortcutTrace.log("load failed: \(ShortcutTrace.describe(error))", level: .error)
             ready = false
             await FailureReportingModel.shared.recordSettingsFailure(code: "settings.load")
-            notice = appText("Não foi possível ler os ajustes. Confira os arquivos de configuração e tente novamente.", "Couldn't read the settings. Check the configuration files and try again.")
+            notice = appText("Não foi possível ler os ajustes. Confira os arquivos de configuração e tente novamente.", "Couldn't read the settings. Check the configuration files and try again.", chinese: "无法读取设置，请检查配置文件后重试。")
         }
     }
 
@@ -259,7 +259,7 @@ public final class ShellModel {
             checkSeparation()
         }
         guard await !systemAudio.ask() else { return }
-        notice = appText("Não foi possível pedir agora. Tente de novo.", "Couldn't ask right now. Try again.")
+        notice = appText("Não foi possível pedir agora. Tente de novo.", "Couldn't ask right now. Try again.", chinese: "暂时无法请求，请重试。")
     }
 
     func request(_ permission: Permission) async {
@@ -297,12 +297,12 @@ public final class ShellModel {
                 try await work()
                 try await flow.persist()
             } catch is GlobalShortcut.ShortcutError {
-                notice = appText("Atalho inválido ou em uso. Tente outra combinação.", "Shortcut invalid or already in use. Try another combination.")
+                notice = appText("Atalho inválido ou em uso. Tente outra combinação.", "Shortcut invalid or already in use. Try another combination.", chinese: "快捷键无效或已被占用，请换一个组合键。")
             } catch let error as UnsuitableModel {
                 notice = error.message
             } catch {
                 await FailureReportingModel.shared.recordSettingsFailure(code: "settings.save")
-                notice = appText("Não foi possível salvar. Confira os dados, as permissões e o acesso às Chaves.", "Couldn't save. Check the details, the permissions, and access to the keychain.")
+                notice = appText("Não foi possível salvar. Confira os dados, as permissões e o acesso às Chaves.", "Couldn't save. Check the details, the permissions, and access to the keychain.", chinese: "无法保存，请检查填写的内容、权限和钥匙串访问设置。")
             }
             await update()
         }
@@ -342,13 +342,13 @@ public final class ShellModel {
         if option == .parakeetLocal {
             do { try await parakeet.prepare() }
             catch is CancellationError {
-                notice = appText("Preparação cancelada. O modelo continua neste Mac.", "Preparation canceled. The model is still on this Mac.")
+                notice = appText("Preparação cancelada. O modelo continua neste Mac.", "Preparation canceled. The model is still on this Mac.", chinese: "准备已取消，模型仍保存在这台 Mac 上。")
                 return
             } catch ParakeetControl.PreparationError.timedOut {
-                notice = appText("A preparação passou de um minuto. Tente de novo ou escolha outra voz.", "Preparation took more than a minute. Try again or choose another voice.")
+                notice = appText("A preparação passou de um minuto. Tente de novo ou escolha outra voz.", "Preparation took more than a minute. Try again or choose another voice.", chinese: "准备时间超过一分钟，请重试或选择其他语音引擎。")
                 return
             } catch {
-                notice = appText("Não foi possível preparar o Parakeet Ultra. Confira o modelo e tente novamente.", "Couldn't prepare Parakeet Ultra. Check the model and try again.")
+                notice = appText("Não foi possível preparar o Parakeet Ultra. Confira o modelo e tente novamente.", "Couldn't prepare Parakeet Ultra. Check the model and try again.", chinese: "无法准备 Parakeet Ultra，请检查模型后重试。")
                 return
             }
         }
@@ -365,12 +365,12 @@ public final class ShellModel {
         let language = voiceLanguage
         switch await appleSpeechAssets.readiness(language) {
         case .needsDownload:
-            notice = appText("Baixando o modelo da Apple para \(language)…", "Downloading Apple's model for \(language)…")
+            notice = appText("Baixando o modelo da Apple para \(language)…", "Downloading Apple's model for \(language)…", chinese: "正在下载 \(language) 的 Apple 语音模型…")
             do {
                 let result = try await appleSpeechAssets.install(language)
                 appleModelVerified = result == .ready
                 notice = result == .ready || result == .unknown
-                    ? appText("Modelo da Apple para \(language) pronto.", "Apple's model for \(language) is ready.")
+                    ? appText("Modelo da Apple para \(language) pronto.", "Apple's model for \(language) is ready.", chinese: "\(language) 的 Apple 语音模型已就绪。")
                     : VoiceProblem.appleModelDownloadFailed(language).message()
             } catch {
                 notice = VoiceProblem.appleModelDownloadFailed(language).message()
@@ -456,7 +456,7 @@ public final class ShellModel {
         }
         try await flow.markDemoCompleted()
         await update()
-        notice = appText("A Calculadora foi aberta pelo Versailles.", "Versailles opened Calculator.")
+        notice = appText("A Calculadora foi aberta pelo Versailles.", "Versailles opened Calculator.", chinese: "Versailles 已打开计算器。")
     }
 
     /// The person chose a voice and gave it the microphone: the final test can be spoken.
@@ -496,7 +496,7 @@ public final class ShellModel {
             try await flow.markDemoCompleted()
             try await flow.persist()
         } catch {
-            notice = appText("Não foi possível salvar. Tente de novo.", "Couldn't save. Try again.")
+            notice = appText("Não foi possível salvar. Tente de novo.", "Couldn't save. Try again.", chinese: "无法保存，请重试。")
         }
         await update()
     }
@@ -507,7 +507,7 @@ public final class ShellModel {
         }
         try await flow.skipDemo()
         await update()
-        notice = appText("Teste pulado. Você pode refazê-lo em Ajustes, na aba Atalho.", "Test skipped. You can run it again in Settings, on the Shortcut tab.")
+        notice = appText("Teste pulado. Você pode refazê-lo em Ajustes, na aba Atalho.", "Test skipped. You can run it again in Settings, on the Shortcut tab.", chinese: "已跳过测试。你可以在“设置”的“快捷键”中重新测试。")
     }
 
     private func chatGPTAccountChanged() async {
@@ -518,7 +518,7 @@ public final class ShellModel {
         await refreshConnectionStatuses()
         await inspectProviders()
         do { try await flow.persist() }
-        catch { notice = appText("Não foi possível atualizar o estado da conexão do ChatGPT.", "Couldn't update the ChatGPT connection status.") }
+        catch { notice = appText("Não foi possível atualizar o estado da conexão do ChatGPT.", "Couldn't update the ChatGPT connection status.", chinese: "无法更新 ChatGPT 连接状态。") }
     }
 
     func availableModels(_ entry: ConfiguredProvider, key: Secret?) async -> [String] {
@@ -536,7 +536,7 @@ public final class ShellModel {
         case .unavailable(let report):
             notice = report.messagePtBR
         default:
-            notice = appText("Lista indisponível. Digite o modelo.", "List unavailable. Enter the model.")
+            notice = appText("Lista indisponível. Digite o modelo.", "List unavailable. Enter the model.", chinese: "无法获取列表，请手动输入模型 ID。")
         }
         if configuration.providers.contains(where: { $0.id == entry.id }) {
             modelListErrors[entry.id] = notice
@@ -624,7 +624,7 @@ public final class ShellModel {
             modelListErrors[entry.id] = nil
         }
         await inspectProviders()
-        notice = appText("Ajustes do provedor salvos.", "Provider settings saved.")
+        notice = appText("Ajustes do provedor salvos.", "Provider settings saved.", chinese: "已保存服务商设置。")
     }
 
     func test(_ entry: ConfiguredProvider) async {
@@ -632,10 +632,10 @@ public final class ShellModel {
         await refreshConnectionStatuses()
         switch result {
         case .passed:
-            notice = appText("Provedor pronto na verificação local. A API não foi consultada.", "Provider ready in the local check. The API wasn't contacted.")
+            notice = appText("Provedor pronto na verificação local. A API não foi consultada.", "Provider ready in the local check. The API wasn't contacted.", chinese: "本机检查通过，尚未调用 API。")
             if connectionStatuses[entry.id]?.state != .failed { connectionErrors[entry.id] = nil }
         default:
-            notice = appText("Provedor indisponível. Confira a chave e se ele está ativo.", "Provider unavailable. Check the key and whether it's turned on.")
+            notice = appText("Provedor indisponível. Confira a chave e se ele está ativo.", "Provider unavailable. Check the key and whether it's turned on.", chinese: "服务商不可用，请检查密钥并确认已启用该服务。")
             connectionErrors[entry.id] = notice
         }
     }
@@ -694,7 +694,8 @@ public final class ShellModel {
         }
         var entries = configuration.providers.filter {
             if $0.effectiveKind == .speechToText {
-                return selected != .parakeetLocal && $0.type == (selected == .appleSpeech ? .apple : .openAISpeech)
+                if selected == .cloudBYOK { return $0.type == .doubaoASR || $0.type == .openAISpeech }
+                return selected == .appleSpeech && $0.type == .apple
             }
             return $0.effectiveKind == .textToSpeech
         }

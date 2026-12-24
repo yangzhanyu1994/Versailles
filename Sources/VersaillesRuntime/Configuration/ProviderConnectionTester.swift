@@ -160,6 +160,12 @@ public struct ProviderConnectionTester: Sendable {
         if let invalid = invalidConfigurationReport(for: entry, mayCostMoney: entry.needsPaidTest) {
             return invalid
         }
+        if entry.type == .doubaoASR {
+            return Self.report(providerID: entry.id, failure: .noFreeEndpoint,
+                               message: appText("Teste por voz após salvar. Pode haver cobrança.",
+                                                "Test by voice after saving. Charges may apply.",
+                                                chinese: "保存后请用语音测试识别，可能产生费用。"), mayCostMoney: true)
+        }
         if entry.sharedKeyService == .openCode {
             let (report, account) = await checkOpenCodeKey(entry)
             return Self.comparing(report, of: entry, with: account)
@@ -432,6 +438,9 @@ public struct ProviderConnectionTester: Sendable {
         if let invalid = invalidConfigurationReport(for: entry, mayCostMoney: entry.needsPaidTest) {
             return .unavailable(invalid)
         }
+        if entry.type == .doubaoASR {
+            return .loaded(DoubaoASR.resources.map { ProviderModelInfo(id: $0) })
+        }
         if entry.type == .apple {
             return .loaded([ProviderModelInfo(id: entry.model, displayName: entry.displayName ?? "Apple Speech")])
         }
@@ -613,6 +622,7 @@ public struct ProviderConnectionTester: Sendable {
         switch entry.type {
         case .openAICompatible, .chatGPTSubscription:
             return Self.appendingPath(["models"], to: baseURL)
+        case .doubaoASR: return nil
         case .openAISpeech:
             // Speech presets use a bare host base (`https://api.openai.com`),
             // so the version segment must be added here (deduplicated when the
@@ -779,6 +789,7 @@ public struct ProviderConnectionTester: Sendable {
         switch entry.type {
         case .jev, .geminiDecision, .gemini, .anthropic, .chatGPTSubscription:
             return true
+        case .doubaoASR: return true
         case .openAICompatible, .openAISpeech:
             return !entry.isLoopbackBaseURL
         case .apple, .claudeCodeSubscription:

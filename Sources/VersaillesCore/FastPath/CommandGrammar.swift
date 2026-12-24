@@ -59,6 +59,12 @@ public struct CommandGrammar: Sendable {
         guard !words.isEmpty else { return .noMatch(.incompleteUtterance) }
         let joined = words.joined(separator: " ")
 
+        // Chinese verbs need no whitespace. Resolve the entire object exactly so that
+        // negations, quoted instructions and compound requests cannot match a prefix.
+        if let action = chineseOpening(joined, original: originalRemainder) {
+            return .local([action])
+        }
+
         // --- locate-by-description: "acha o botão de enviar" needs semantic
         // aiming (choice/box) — the label copy "Enviar" exists, but aiming by
         // description is the DecisionProvider's job (fastpath.md §3.5, §5).
@@ -1159,5 +1165,25 @@ public struct CommandGrammar: Sendable {
         }
         if matches.isEmpty { return .decision(.noMatch) }
         return .decision(.multipleMatches)
+    }
+}
+
+extension CommandGrammar {
+    private func chineseOpening(_ text: String, original: String?) -> Action? {
+        guard text.contains("打开") || text.contains("启动") else { return nil }
+        if let original, original.contains(where: { "？?「」“”‘’".contains($0) }) { return nil }
+        var command = text[...]
+        for lead in ["请帮我", "麻烦你", "帮我", "请"] where command.hasPrefix(lead) {
+            command = command.dropFirst(lead.count).drop(while: \.isWhitespace)
+            break
+        }
+        guard command.hasPrefix("打开") || command.hasPrefix("启动") else { return nil }
+        let name = String(command.dropFirst(2).drop(while: \.isWhitespace))
+        guard !name.isEmpty else { return nil }
+        if let id = config.appAliases[name] { return .openApplication(name: id) }
+        if let app = appResolver?.resolveExactApplication(named: name) {
+            return .openApplication(name: app.displayName)
+        }
+        return nil
     }
 }

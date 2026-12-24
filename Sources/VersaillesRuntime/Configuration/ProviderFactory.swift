@@ -255,7 +255,7 @@ public struct ProviderFactory: Sendable {
                 return true
             }
             return !entry.isLoopbackBaseURL
-        case .jev, .geminiDecision, .gemini, .anthropic, .chatGPTSubscription:
+        case .doubaoASR, .jev, .geminiDecision, .gemini, .anthropic, .chatGPTSubscription:
             return true
         }
     }
@@ -394,6 +394,10 @@ public struct ProviderFactory: Sendable {
                 isRiskAccepted: { consent.isAccepted },
                 pool: claudeCodePool
             )
+
+        case .doubaoASR:
+            guard let secret else { throw VersaillesError.invalidInput("Missing Doubao API key") }
+            return DoubaoASR(id: entry.id, displayName: displayName, resource: entry.model, key: secret)
 
         case .openAISpeech:
             let providerConfig = entry.toProviderConfig()

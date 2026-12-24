@@ -990,7 +990,20 @@ public enum ConfigurationValidator: Sendable {
             return issue
         }
 
-        if entry.options["preset"] != nil || entry.options["deepSeekEffort"] != nil {
+        if entry.type == .doubaoASR {
+            let preset = ConfiguredProvider.doubaoASR()
+            guard entry.id == preset.id, entry.secretRef == preset.secretRef, entry.baseURL == nil,
+                  entry.capabilities == preset.capabilities, DoubaoASR.resources.contains(entry.model) else {
+                return "Invalid Doubao ASR configuration"
+            }
+        }
+        if entry.isModelBestPreset {
+            guard entry.baseURL?.absoluteString == ProvidersConfiguration.modelBestEndpoint,
+                  entry.options["deepSeekEffort"] == nil,
+                  entry.capabilities.contains(.imageInput) == ConfiguredProvider.modelBestSupportsImages(entry.model) else {
+                return "Invalid ModelBest preset"
+            }
+        } else if entry.options["preset"] != nil || entry.options["deepSeekEffort"] != nil {
             guard entry.isDeepSeekPreset, entry.baseURL?.absoluteString == ProvidersConfiguration.deepSeekEndpoint else {
                 return "Invalid DeepSeek preset endpoint"
             }
@@ -1057,7 +1070,7 @@ public enum ConfigurationValidator: Sendable {
             }
             return nil
         case "preset":
-            return value == "deepseek" ? nil : "Invalid provider preset"
+            return ["deepseek", "modelbest"].contains(value) ? nil : "Invalid provider preset"
         case "deepSeekEffort":
             return ["none", "low", "high", "max"].contains(value) ? nil : "Invalid DeepSeek reasoning effort"
         case "includeStreamUsage":

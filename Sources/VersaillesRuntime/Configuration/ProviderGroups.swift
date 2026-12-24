@@ -114,6 +114,25 @@ public struct ProviderGroupSection: Hashable, Sendable {
 }
 
 public extension ProvidersConfiguration {
+    static var modelBestEndpoint: String { "https://api.modelbest.cn/v1" }
+    static var modelBestText: String { "MiniCPM5-15B-A2.5B" }
+    static var modelBestVision: String { "MiniCPM-V-4.7-1B" }
+
+    @discardableResult
+    mutating func addModelBest(model: String) throws -> ConfiguredProvider {
+        guard let url = URL(string: Self.modelBestEndpoint) else {
+            throw VersaillesError.invalidInput("invalid ModelBest endpoint")
+        }
+        var entry = try Self.makeCompatibleEntry(
+            type: .openAICompatible, displayName: "ModelBest", baseURL: url,
+            model: model, secretRef: nil, in: self
+        )
+        entry.options["preset"] = "modelbest"
+        entry.refreshPresetCapabilities()
+        entry.options["includeStreamUsage"] = "false"
+        return try add(entry)
+    }
+
     static var deepSeekEndpoint: String { "https://api.deepseek.com" }
 
     @discardableResult
@@ -126,7 +145,7 @@ public extension ProvidersConfiguration {
             model: model, secretRef: nil, in: self
         )
         entry.options["preset"] = "deepseek"
-        entry.refreshDeepSeekCapabilities()
+        entry.refreshPresetCapabilities()
         entry.options["includeStreamUsage"] = "false"
         return try add(entry)
     }

@@ -24,6 +24,7 @@ public enum StopPhrases: Sendable {
     /// Said alone, or with a word that only insists, these stop too. Inside a sentence they are ordinary words ("basta
     /// clicar", "já deu certo").
     private static let aloneStops: [[String]] = [
+        ["停止"], ["停一下"], ["请停止"], ["停下来"], ["立即停止"], ["停止执行"], ["取消操作"],
         ["basta"], ["perai"], ["pera", "ai"], ["pera"], ["ja", "deu"], ["deu"], ["ta", "bom", "ja"], ["enough"], ["that", "s", "enough"],
         ["thats", "enough"], ["chega"], ["ja", "chega"],
     ]

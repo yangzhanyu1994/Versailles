@@ -27,6 +27,7 @@ public struct RoutingServices: Sendable {
         }
         var config = FastPathConfig.default
         config.appAliases["calculadora"] = "com.apple.calculator"
+        config.appAliases["计算器"] = "com.apple.calculator"
         config.appAliases["calculator"] = "com.apple.calculator"
         // "abre o X": a short name that is no installed app opens the site the browsers' history knows by it. The
         // index refreshes in the background, at most every few minutes; a lookup never waits for it. The first one starts
@@ -474,8 +475,9 @@ public struct SessionAssembly: Sendable {
         }
         let before = await journal.entries().map(\.id)
         let now = Date()
+        let chinese = command == OnboardingStrings.demoCommand(locale: .zhHans)
         let portuguese = command == OnboardingStrings.demoCommand(locale: .ptBR)
-        let transcript = Transcript(id: UUID(), text: command, isFinal: true, locale: portuguese ? "pt-BR" : "en-US",
+        let transcript = Transcript(id: UUID(), text: command, isFinal: true, locale: chinese ? "zh-CN" : (portuguese ? "pt-BR" : "en-US"),
                                     startedAt: now, updatedAt: now, providerID: "local-demo")
         let completed = await TurnCompletion.run(transcript, using: session)
         let newEntries = await journal.entries().filter { !before.contains($0.id) }

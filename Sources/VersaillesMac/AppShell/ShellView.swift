@@ -156,7 +156,7 @@ struct ShellView: View {
                 }
             }
             .accessibilityElement()
-            .accessibilityLabel(step == .completed ? appText("Tudo pronto", "All set", chinese: "设置完成") : appText("Etapa \(pageIndex + 1) de 7", "Step \(pageIndex + 1) of 7"))
+            .accessibilityLabel(step == .completed ? appText("Tudo pronto", "All set", chinese: "设置完成") : appText("Etapa \(pageIndex + 1) de 7", "Step \(pageIndex + 1) of 7", chinese: "第 \(pageIndex + 1) 步，共 7 步"))
         }
         .frame(height: 34)
         .padding(.horizontal, 34).padding(.vertical, 20)
@@ -238,7 +238,9 @@ struct ShellView: View {
                 }
                 if switches { demoSwitches }
             } else if shortcut {
-                storyBody(model.state.locale == .ptBR
+                storyBody(model.state.locale == .zhHans
+                    ? "按住快捷键说话，松开即可发送。轻按一下输入文字，按 Esc 取消。要更改快捷键，请点按录制区并按下新的组合键。"
+                    : model.state.locale == .ptBR
                     ? "Segure o atalho e fale: soltar envia o pedido. Um toque rápido abre o campo para digitar, e Esc cancela. Para trocá-lo, clique no gravador e pressione a nova combinação."
                     : "Hold the shortcut and speak: releasing sends the request. A quick tap opens the field to type, and Esc cancels. To change it, click the recorder and press the new combination.")
                 SharedShortcutNote(current: model.state.globalShortcut)

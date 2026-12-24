@@ -109,34 +109,35 @@ public final class InMemoryConfirmationPreferencesStore: ConfirmationPreferences
 /// Short texts of the confirmation tab, for the Ajustes screen: a title and a one-line example per category.
 public enum ConfirmationPreferencesStrings: Sendable {
     public static func tabTitle(locale: OnboardingLocale) -> String {
-        locale == .ptBR ? "Confirmações" : "Confirmations"
+        locale == .zhHans ? "确认设置" : locale == .ptBR ? "Confirmações" : "Confirmations"
     }
 
     public static func ask(locale: OnboardingLocale) -> String {
-        locale == .ptBR ? "Perguntar antes" : "Ask before"
+        locale == .zhHans ? "操作前询问" : locale == .ptBR ? "Perguntar antes" : "Ask before"
     }
 
     public static func restore(locale: OnboardingLocale) -> String {
-        locale == .ptBR ? "Restaurar padrão" : "Restore defaults"
+        locale == .zhHans ? "恢复默认设置" : locale == .ptBR ? "Restaurar padrão" : "Restore defaults"
     }
 
     public static func blockedTitle(locale: OnboardingLocale) -> String {
-        locale == .ptBR ? "Sempre bloqueado" : "Always blocked"
+        locale == .zhHans ? "始终拦截" : locale == .ptBR ? "Sempre bloqueado" : "Always blocked"
     }
 
     public static func blockedDetails(locale: OnboardingLocale) -> String {
-        locale == .ptBR
+        locale == .zhHans ? "密码输入框、银行卡、巴西个人税号（CPF）、支付信息和网页中的可疑指令。" : locale == .ptBR
             ? "Campos de senha, cartão, CPF, dados de pagamento e textos suspeitos de páginas."
             : "Password fields, cards, Brazilian tax IDs (CPF), payment details and suspicious text from web pages."
     }
 
     public static func blockedFooter(locale: OnboardingLocale) -> String {
-        locale == .ptBR ? "Esses bloqueios não podem ser desativados." : "These protections cannot be turned off."
+        locale == .zhHans ? "这些保护措施无法关闭。" : locale == .ptBR ? "Esses bloqueios não podem ser desativados." : "These protections cannot be turned off."
     }
 
     public static func sectionTitle(locale: OnboardingLocale) -> String {
         switch locale {
         case .ptBR: return "Perguntar antes de"
+        case .zhHans: return "操作前询问"
         case .en: return "Ask before"
         }
     }
@@ -145,6 +146,7 @@ public enum ConfirmationPreferencesStrings: Sendable {
         switch locale {
         case .ptBR:
             return "Estas escolhas valem para ações que você pediu."
+        case .zhHans: return "以下设置适用于你主动要求执行的操作。"
         case .en:
             return "These choices apply to actions you requested."
         }
@@ -153,20 +155,28 @@ public enum ConfirmationPreferencesStrings: Sendable {
     public static func title(_ category: ConfirmationCategory, locale: OnboardingLocale) -> String {
         switch (category, locale) {
         case (.sendOrPublish, .ptBR): return "Enviar ou publicar"
+        case (.sendOrPublish, .zhHans): return "发送或发布"
         case (.sendOrPublish, .en): return "Send or publish"
         case (.payOrBuy, .ptBR): return "Pagar ou comprar"
+        case (.payOrBuy, .zhHans): return "付款或购买"
         case (.payOrBuy, .en): return "Pay or buy"
         case (.deletePermanently, .ptBR): return "Apagar para sempre"
+        case (.deletePermanently, .zhHans): return "永久删除"
         case (.deletePermanently, .en): return "Delete permanently"
         case (.deleteRecoverably, .ptBR): return "Mover para a Lixeira"
+        case (.deleteRecoverably, .zhHans): return "移到废纸篓"
         case (.deleteRecoverably, .en): return "Move to Trash"
         case (.closeOrQuit, .ptBR): return "Fechar janela ou sair de app"
+        case (.closeOrQuit, .zhHans): return "关闭窗口或退出应用"
         case (.closeOrQuit, .en): return "Close a window or quit an app"
         case (.copyAndPaste, .ptBR): return "Copiar e colar"
+        case (.copyAndPaste, .zhHans): return "复制和粘贴"
         case (.copyAndPaste, .en): return "Copy and paste"
         case (.terminalAndSystemSettings, .ptBR): return "Abrir Terminal ou Ajustes do Sistema"
+        case (.terminalAndSystemSettings, .zhHans): return "打开终端或系统设置"
         case (.terminalAndSystemSettings, .en): return "Open Terminal or System Settings"
         case (.passwordManagersAndInstallers, .ptBR): return "Senhas e instaladores"
+        case (.passwordManagersAndInstallers, .zhHans): return "密码管理器与安装程序"
         case (.passwordManagersAndInstallers, .en): return "Passwords and installers"
         }
     }
@@ -174,22 +184,30 @@ public enum ConfirmationPreferencesStrings: Sendable {
     public static func example(_ category: ConfirmationCategory, locale: OnboardingLocale) -> String {
         switch (category, locale) {
         case (.sendOrPublish, .ptBR): return "Ex.: mandar uma mensagem, um e-mail ou um comentário."
+        case (.sendOrPublish, .zhHans): return "例如发送消息、邮件或评论。"
         case (.sendOrPublish, .en): return "E.g. sending a message, an e-mail or a comment."
         case (.payOrBuy, .ptBR): return "Ex.: finalizar uma compra ou assinar um serviço."
+        case (.payOrBuy, .zhHans): return "例如下单或订阅服务。"
         case (.payOrBuy, .en): return "E.g. placing an order or subscribing to a service."
         case (.deletePermanently, .ptBR): return "Ex.: esvaziar a Lixeira ou apagar sem passar por ela."
+        case (.deletePermanently, .zhHans): return "例如清倒废纸篓或直接永久删除。"
         case (.deletePermanently, .en): return "E.g. emptying the Trash or deleting without it."
         case (.deleteRecoverably, .ptBR): return "Ex.: mandar um arquivo ou um e-mail para a Lixeira."
+        case (.deleteRecoverably, .zhHans): return "例如将文件或邮件移到废纸篓。"
         case (.deleteRecoverably, .en): return "E.g. moving a file or an e-mail to the Trash."
         case (.closeOrQuit, .ptBR): return "Ex.: fechar uma aba (Cmd+W) ou sair de um app (Cmd+Q)."
+        case (.closeOrQuit, .zhHans): return "例如关闭标签页（⌘W）或退出应用（⌘Q）。"
         case (.closeOrQuit, .en): return "E.g. closing a tab (Cmd+W) or quitting an app (Cmd+Q)."
         case (.copyAndPaste, .ptBR): return "Ex.: copiar um texto e colar numa nota."
+        case (.copyAndPaste, .zhHans): return "例如复制一段文字并粘贴到备忘录。"
         case (.copyAndPaste, .en): return "E.g. copying some text and pasting it into a note."
         case (.terminalAndSystemSettings, .ptBR):
             return "Desligado, só pergunta quando a ideia não veio de você. Ligado, pergunta sempre."
+        case (.terminalAndSystemSettings, .zhHans): return "关闭时，仅在你未明确要求该操作时询问。开启后，每次都会询问。"
         case (.terminalAndSystemSettings, .en):
             return "Off: asks only when you did not ask for it. On: always asks."
         case (.passwordManagersAndInstallers, .ptBR): return "Ex.: abrir o app Senhas ou instalar um programa."
+        case (.passwordManagersAndInstallers, .zhHans): return "例如打开“密码”或安装应用。"
         case (.passwordManagersAndInstallers, .en): return "E.g. opening Passwords or installing an app."
         }
     }
