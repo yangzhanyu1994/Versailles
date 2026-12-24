@@ -102,6 +102,7 @@ import VersaillesTestSupport
         ("provider.quebragalho.apiKey", "VERSAILLES_QUEBRAGALHO_API_KEY"),
         ("provider.quebragalho-anthropic.apiKey", "VERSAILLES_QUEBRAGALHO_API_KEY"),
         ("provider.opencode.apiKey", "VERSAILLES_OPENCODE_API_KEY"),
+        ("provider.minicpm-realtime.apiKey", "VERSAILLES_MINICPM_API_KEY"),
     ]
     var environment: [String: String] = [
         "TYPESAFE_API_KEY": "legacy-typesafe",

@@ -54,6 +54,9 @@ final class AppComposition {
     private var session: SessionCoordinator?
     private var interruption: Task<Void, Never>?
     private var invocation: InvocationPanelController?
+    /// Foreground MiniCPM-o 5.5 session, when that mode is on.
+    private var minicpmSession: MiniCPMRealtimeSession?
+    private var minicpmLive = false
     /// Agent test mode drives the panel itself and holds this while it runs.
     private var invocationPreparing = false
     /// Shortcut invocations: one preparation at a time, never stuck (see `InvocationGate`).
@@ -219,7 +222,7 @@ final class AppComposition {
     /// The session journal's sanitized entries, oldest first.
     func journalEntries() async -> [JournalEntry] { await assembly.journal.entries() }
 
-    var invoking: Bool { invocation?.isActive == true || invocationPreparing || invocationGate.isPreparing }
+    var invoking: Bool { invocation?.isActive == true || invocationPreparing || invocationGate.isPreparing || minicpmLive }
 
     /// Pressing opens the pill listening; releasing sends the speech, or turns the pill into the typing field
     /// when it was only a tap. A press that cannot hold (no voice, onboarding, a run or a pill already going)
@@ -468,6 +471,7 @@ final class AppComposition {
         overlay.dismissed = { [weak self] in
             self?.openMicrophone.pillDismissed()
             self?.invocation?.answerLeft()
+            if self?.minicpmLive == true { Task { await self?.stopMiniCPM() } }
             self?.settled()
         }
         wake = controller
@@ -520,9 +524,20 @@ final class AppComposition {
     /// `practice`: the setup's spoken test. The same pill, microphone and voice, and only Calculator can open.
     func toggleInvocation(textOnly: Bool = false, holdToTalk: Bool = false, wake activation: WakeActivation? = nil,
                           said: String? = nil, practice: Bool = false) {
+        if minicpmLive {
+            ShortcutTrace.log("minicpm: shortcut while open, closing")
+            Task { await stopMiniCPM() }
+            if holdToTalk { hold.closed() }
+            return
+        }
         if let invocation, invocation.isActive {
             ShortcutTrace.log("invocation: shortcut while open, closing")
             invocation.shortcutPressed()
+            return
+        }
+        let minicpm = MiniCPMRealtimeSettings.load(from: model.defaults)
+        if minicpm.enabled, !textOnly, said == nil, !practice, voiceTest == nil {
+            startMiniCPM(settings: minicpm, holdToTalk: holdToTalk)
             return
         }
         guard !running, !invocationPreparing else {
@@ -1138,6 +1153,7 @@ final class AppComposition {
 
     func stop() {
         invocation?.cancel()
+        if minicpmLive { Task { await stopMiniCPM() } }
         guard running, !stopping else { return }
         stopping = true
         if let session { interruption = Task { await session.interrupt(source: .ui) } }
@@ -1289,4 +1305,115 @@ final class AppComposition {
         },
         makeAppleSpeech: { AppleSpeechProvider(id: $0.id) },
         makeAppleTextToSpeech: { AppleTextToSpeechProvider(id: $0.id) })
+
+    /// Opens a MiniCPM-o 5.5 full-duplex session. Desktop work still runs on the local coordinator.
+    private func startMiniCPM(settings: MiniCPMRealtimeSettings, holdToTalk: Bool) {
+        guard let ticket = invocationGate.begin() else {
+            if holdToTalk { hold.closed() }
+            return
+        }
+        minicpmLive = true
+        invocationPreparing = true
+        Task { [self] in
+            defer {
+                invocationPreparing = false
+                invocationGate.finish(ticket)
+                if holdToTalk { hold.closed() }
+            }
+            if let missing = await model.missingPermission(voice: true) {
+                minicpmLive = false
+                model.notice = VoiceProblem.permissionMissing(missing).message()
+                return
+            }
+            if settings.mode == .omni {
+                await model.refreshPermissions()
+                if model.state.permissionStatuses[.screenRecording] != .granted {
+                    minicpmLive = false
+                    model.notice = appText("O modo omni precisa da gravação de tela.",
+                                           "Omni mode needs Screen Recording.",
+                                           chinese: "全模态模式需要屏幕录制权限。")
+                    return
+                }
+            }
+            do {
+                guard let key = try await secretStore.secret(for: MiniCPMRealtimeSettings.secretRef) else {
+                    minicpmLive = false
+                    model.notice = appText("Falta a chave do MiniCPM-o 5.5.",
+                                           "The MiniCPM-o 5.5 API key is missing.",
+                                           chinese: "缺少 MiniCPM-o 5.5 的 API 密钥。")
+                    return
+                }
+                let events = EventBus()
+                let router = await makeRouter()
+                let silent = MiniCPMSpeechPolicy.sessionSilentMode(
+                    existingSilent: model.silent, generateAudio: settings.generateAudio)
+                let current = try assembly.makeSession(
+                    router: router, speech: AppleSpeechProvider(),
+                    synthesis: AppleTextToSpeechProvider(), silent: silent, events: events)
+                await current.start(monitorVoice: false)
+                session = current
+                let locale: String
+                switch model.state.locale {
+                case .zhHans: locale = "zh-CN"
+                case .ptBR: locale = "pt-BR"
+                case .en: locale = "en-US"
+                }
+                let tools = MiniCPMDesktopToolExecutor { [assembly] request in
+                    let now = Date()
+                    let transcript = Transcript(
+                        id: UUID(), text: request, isFinal: true, locale: locale,
+                        startedAt: now, updatedAt: now, providerID: "minicpm-o-5.5")
+                    let before = Set(await assembly.journal.entries().map(\.id))
+                    await current.runTurn(transcript: transcript)
+                    let added = await assembly.journal.entries().filter { !before.contains($0.id) }
+                    if added.isEmpty {
+                        return #"{"status":"ok","message":"no desktop action ran"}"#
+                    }
+                    let summary = added.map(\.redactedSummary).joined(separator: "; ")
+                    let payload: [String: String] = ["status": "done", "result": summary]
+                    if let data = try? JSONSerialization.data(withJSONObject: payload),
+                       let text = String(data: data, encoding: .utf8) {
+                        return text
+                    }
+                    return #"{"status":"done"}"#
+                }
+                let realtime = MiniCPMRealtimeSession(
+                    settings: settings,
+                    apiKey: key,
+                    dependencies: .init(
+                        audioInput: assembly.listening.requests,
+                        audioOutput: assembly.speakers,
+                        screen: settings.mode == .omni ? assembly.screen : nil,
+                        tools: tools,
+                        overlay: assembly.overlay
+                    ),
+                    locale: locale
+                )
+                minicpmSession = realtime
+                try await realtime.start()
+                ShortcutTrace.log("minicpm started mode=\(settings.mode.rawValue)")
+            } catch {
+                ShortcutTrace.log("minicpm start failed", level: .error)
+                await stopMiniCPM()
+                model.notice = appText("Não foi possível iniciar o MiniCPM-o 5.5.",
+                                       "Couldn't start MiniCPM-o 5.5.",
+                                       chinese: "无法启动 MiniCPM-o 5.5。")
+            }
+        }
+    }
+
+    private func stopMiniCPM() async {
+        minicpmLive = false
+        let realtime = minicpmSession
+        minicpmSession = nil
+        await realtime?.stop()
+        if let current = session {
+            await current.stop()
+            session = nil
+        }
+        await assembly.overlay.hide()
+        stateChanged(.idle)
+        wake?.requestEnded(madeRequest: requestMade)
+        ShortcutTrace.log("minicpm stopped")
+    }
 }

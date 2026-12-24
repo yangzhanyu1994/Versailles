@@ -8,6 +8,14 @@
 
 协议见 [MiniCPM 文本模型说明](https://github.com/OpenBMB/MiniCPM/) 和 [视觉 API](https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/api.md)。
 
+## MiniCPM-o 5.5 全双工
+
+在“设置 › 语音”中打开“MiniCPM-o 5.5 · 全双工实时对话”。选择全模态（语音和画面）或仅音频，填写官方地址 `wss://api.modelbest.cn/v1/realtime` 或自部署地址，以及 API 密钥。密钥保存在 macOS 钥匙串，不会写入配置文件。全模态可设置画面切片数（1–4）。连接测试只建立会话并等待 `session.created`，不发送麦克风或屏幕内容。
+
+开启后，快捷键进入连续对话：模型负责听说，全模态下同时观看屏幕。需要操作 Mac 时，模型调用 `perform_desktop_request`，由 Versailles 本地动作引擎执行，确认和安全规则不变，结果通过 `input.tool_result` 回传。模型直接生成语音时，本地合成不会再朗读同一句。插话会立刻停止本地播放。
+
+协议见 [MiniCPM-o 5.5 实时协议](https://platform.modelbest.cn/console/docs/api/o5_5)。真实会话、首包音频和打断仍需在 Mac 上实测。
+
 ## 豆包流式语音识别
 
 1. 在“服务商”中添加“豆包 · 流式语音识别”。初始为停用状态。

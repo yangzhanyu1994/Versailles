@@ -325,6 +325,7 @@ public enum CalculatorDemoResult: Sendable {
 /// Concrete platform ports are supplied at the executable boundary or by TestSupport.
 public struct SessionAssembly: Sendable {
     public let observer: any Observer
+    public let screen: any ScreenSource
     public let screenObserver: ScreenObserver?
     public var detailedObserver: (any DetailedObserver)? { observer as? any DetailedObserver }
     public let input: any InputDriver
@@ -369,6 +370,7 @@ public struct SessionAssembly: Sendable {
         self.confirmationPreferences = confirmationPreferences
         let selected = observer ?? ScreenObserver(accessibilityReader: accessibility, screenSource: screen,
             configuration: Self.observation)
+        self.screen = screen
         self.observer = selected
         self.screenObserver = selected as? ScreenObserver
         self.accessibility = accessibility

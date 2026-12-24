@@ -301,6 +301,7 @@ struct ShellView: View {
                                           voice: model.state.skippedSteps.contains(.voice) ? nil : model.state.selectedSpeechEngine)
                             .padding(.top, 8)
                         WakeSettingsView(status: model.wake).padding(.top, 8).id(Self.wakeSection)
+                        MiniCPMRealtimeSettingsView(model: model).padding(.top, 12)
                     }
                 case .providers: ProviderList(model: model, selection: scene.providers, onboarding: onboarding)
                 case .shortcutAndDemo:
