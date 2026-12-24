@@ -207,7 +207,7 @@ struct SpokenDraftTests {
                 let happened = switch cue {
                 case let .asked(times): model.calls.count >= times
                 case let .steps(count): await executor.steps.count >= count
-                case .stopHeard: pill.announcement == appText("Parei", "Stopped")
+                case .stopHeard: pill.announcement == appText("Parei", "Stopped", chinese: "已停止")
                 }
                 if !happened { try await push(30) }
                 return !happened

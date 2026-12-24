@@ -22,8 +22,8 @@ public enum AppLocation {
                                     "Move Versailles to Applications and open it again")
         alert.informativeText = appText("Daqui ele não consegue guardar as permissões nem reabrir sozinho.",
                                         "From here it cannot keep its permissions or reopen by itself.")
-        alert.addButton(withTitle: appText("Abrir Aplicativos", "Open Applications"))
-        alert.addButton(withTitle: appText("Sair", "Quit"))
+        alert.addButton(withTitle: appText("Abrir Aplicativos", "Open Applications", chinese: "打开“应用程序”"))
+        alert.addButton(withTitle: appText("Sair", "Quit", chinese: "退出"))
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications", isDirectory: true))

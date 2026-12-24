@@ -6,7 +6,7 @@ import VersaillesRuntime
 /// Opens the page where the key of this provider is created. Nothing for a provider with no known page.
 struct ProviderKeyLink: View {
     let entry: ConfiguredProvider
-    var title = appText("Conseguir uma chave", "Get a key")
+    var title = appText("Conseguir uma chave", "Get a key", chinese: "获取密钥")
     var spokenTitle: String?
     @Environment(\.openURL) private var openURL
 
@@ -16,7 +16,7 @@ struct ProviderKeyLink: View {
                 .buttonStyle(.plain).font(.callout.weight(.medium)).foregroundStyle(Color.setupAccent)
                 .help(page.absoluteString)
                 .accessibilityLabel(Text(spokenTitle ?? title))
-                .accessibilityHint(Text(appText("Abre o navegador", "Opens the browser")))
+                .accessibilityHint(Text(appText("Abre o navegador", "Opens the browser", chinese: "打开浏览器")))
         }
     }
 }
@@ -84,7 +84,7 @@ struct DecisionKeyNote: View {
                     }
                     Text(DecisionKeyHelp.geminiFreeTier()).font(.caption).foregroundStyle(Color.setupSecondary)
                 } else {
-                    Button(appText("Ver provedores de decisão", "See decision providers")) { selection.group = .decision }
+                    Button(appText("Ver provedores de decisão", "See decision providers", chinese: "查看决策服务商")) { selection.group = .decision }
                 }
             }.fixedSize(horizontal: false, vertical: true)
         }

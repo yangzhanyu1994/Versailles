@@ -377,7 +377,7 @@ struct InvocationPanelControllerTests {
         await waitUntil("microphone start") { await voice.starts == 1 }
         #expect(model.phase == .ready)
         #expect(model.mode == .unified)
-        #expect(model.announcement == appText("Pronto. Fale ou digite.", "Ready. Speak or type."))
+        #expect(model.announcement == appText("Pronto. Fale ou digite.", "Ready. Speak or type.", chinese: "已就绪，请说话或输入文字。"))
         #expect(controller.hasIdleTimer)
         controller.cancel()
     }

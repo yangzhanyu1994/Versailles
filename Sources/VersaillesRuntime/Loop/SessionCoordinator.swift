@@ -7164,14 +7164,14 @@ public actor SessionCoordinator {
 
     private static func interruptDetail(for source: InterruptSource) -> String {
         switch source {
-        case .escapeKey: return appText("Interrompido (Esc×2)", "Interrupted (Esc×2)")
-        case .shortcut: return appText("Interrompido (atalho)", "Interrupted (shortcut)")
-        case .userMouse: return appText("Interrompido (mouse)", "Interrupted (mouse)")
-        case .userKeyboard: return appText("Interrompido (teclado)", "Interrupted (keyboard)")
-        case .voice: return appText("Interrompido (voz)", "Interrupted (voice)")
-        case .text: return appText("Interrompido", "Interrupted")
-        case .ui: return appText("Interrompido", "Interrupted")
-        case .safety: return appText("Bloqueado pela segurança", "Blocked for safety")
+        case .escapeKey: return appText("Interrompido (Esc×2)", "Interrupted (Esc×2)", chinese: "已中断（连按两次 Esc）")
+        case .shortcut: return appText("Interrompido (atalho)", "Interrupted (shortcut)", chinese: "已中断（快捷键）")
+        case .userMouse: return appText("Interrompido (mouse)", "Interrupted (mouse)", chinese: "已中断（鼠标）")
+        case .userKeyboard: return appText("Interrompido (teclado)", "Interrupted (keyboard)", chinese: "已中断（键盘）")
+        case .voice: return appText("Interrompido (voz)", "Interrupted (voice)", chinese: "已中断（语音）")
+        case .text: return appText("Interrompido", "Interrupted", chinese: "已中断")
+        case .ui: return appText("Interrompido", "Interrupted", chinese: "已中断")
+        case .safety: return appText("Bloqueado pela segurança", "Blocked for safety", chinese: "出于安全考虑已拦截")
         }
     }
 

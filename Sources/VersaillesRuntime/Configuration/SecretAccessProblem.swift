@@ -44,8 +44,8 @@ public enum SecretAccessProblem: Hashable, Sendable {
     public var shortLabelPtBR: String {
         switch self {
         case .savedByAnotherBuild: return appText("Chave de outra versão", "Key from another version")
-        case .keychainUnavailable: return appText("Chaves trancadas", "Keychain locked")
-        case .cancelled, .other: return appText("Sem acesso à chave", "No access to the key")
+        case .keychainUnavailable: return appText("Chaves trancadas", "Keychain locked", chinese: "钥匙串已锁定")
+        case .cancelled, .other: return appText("Sem acesso à chave", "No access to the key", chinese: "无法访问密钥")
         }
     }
 

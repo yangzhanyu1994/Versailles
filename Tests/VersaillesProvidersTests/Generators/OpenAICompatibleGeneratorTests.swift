@@ -545,3 +545,26 @@ struct OpenAICompatibleGeneratorTests {
         #expect(caught == .providerUnavailable("slow down"))
     }
 }
+
+@Test(arguments: ["none", "low", "high", "max"])
+func deepSeekImageAndEffortWireFormat(effort: String) throws {
+    let image = ImagePayload(data: Data([1, 2]), mimeType: "image/png", pixelWidth: 1, pixelHeight: 1)
+    let request = RichGenerationRequest(base: GenerationRequest(messages: [
+        ChatMessage(role: .user, content: [.text("看图"), .image(image)])
+    ]))
+    var config = OpenAICompatibleGenerator.Configuration(
+        baseURL: try #require(URL(string: "https://api.deepseek.com")),
+        model: DeepSeekModels.flash, reasoningEffort: effort
+    )
+    let wire = try OpenAICompatibleGenerator.makeHTTPRequest(for: request, configuration: config)
+    let data = try #require(wire.body)
+    let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    #expect(wire.url.absoluteString == "https://api.deepseek.com/chat/completions")
+    #expect(String(decoding: data, as: UTF8.self).contains("image_url"))
+    #expect((json["thinking"] as? [String: String])?["type"] == (effort == "none" ? "disabled" : "enabled"))
+    #expect(json["reasoning_effort"] as? String == (effort == "none" ? nil : effort))
+    config.model = DeepSeekModels.pro
+    #expect(throws: VersaillesError.self) {
+        _ = try OpenAICompatibleGenerator.makeHTTPRequest(for: request, configuration: config)
+    }
+}

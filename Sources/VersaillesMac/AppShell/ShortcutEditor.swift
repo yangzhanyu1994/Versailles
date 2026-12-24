@@ -42,7 +42,7 @@ struct ShortcutEditor: View {
                           systemImage: live ? "pause.circle" : "checkmark.circle.fill")
                         .labelStyle(DobraLabel())
                         .font(.callout.weight(.medium)).fixedSize()
-                        .accessibilityLabel((live ? appText("Atalho anterior ", "Previous shortcut ") : appText("Atalho ativo ", "Current shortcut ")) + ShortcutRules.spoken(current))
+                        .accessibilityLabel((live ? appText("Atalho anterior ", "Previous shortcut ", chinese: "原快捷键 ") : appText("Atalho ativo ", "Current shortcut ", chinese: "当前快捷键 ")) + ShortcutRules.spoken(current))
                 }
             }
             Button(action: toggleRecording) {
@@ -92,7 +92,7 @@ struct ShortcutEditor: View {
         switch recorder.phase {
         case .idle: ShortcutStrings.idleTitle
         case .recording: ShortcutStrings.recordingTitle
-        case .captured, .applying: appText("Aplicando atalho…", "Applying shortcut…")
+        case .captured, .applying: appText("Aplicando atalho…", "Applying shortcut…", chinese: "正在应用快捷键…")
         }
     }
 

@@ -17,8 +17,8 @@ struct HumanOverlayTests {
 
         #expect(base.recordedStates().map(\.detail) == [
             appText("Abrindo Calculator", "Opening Calculator"),
-            appText("Clicando", "Clicking"),
-            appText("Digitando", "Typing"),
+            appText("Clicando", "Clicking", chinese: "正在单击"),
+            appText("Digitando", "Typing", chinese: "正在输入"),
         ])
     }
 
@@ -43,7 +43,7 @@ struct HumanOverlayTests {
         await overlay.show(state: .error, detail: appText("Não consegui concluir o pedido.", "I couldn't complete the request."))
 
         let details = base.recordedStates().map(\.detail)
-        #expect(details == [appText("Digitando", "Typing"), appText("Não consegui concluir o pedido.", "I couldn't complete the request.")])
+        #expect(details == [appText("Digitando", "Typing", chinese: "正在输入"), appText("Não consegui concluir o pedido.", "I couldn't complete the request.")])
         #expect(!details.contains { $0?.contains(privateText) == true })
         #expect(!details.contains { $0?.contains("type") == true })
     }
@@ -55,6 +55,6 @@ struct HumanOverlayTests {
         await overlay.show(state: .acting, detail: "type (12 chars)")
         await overlay.show(state: .acting, detail: "set-value @e9 (8 chars)")
 
-        #expect(base.recordedStates().map(\.detail) == [appText("Digitando", "Typing"), appText("Preenchendo um campo", "Filling in a field")])
+        #expect(base.recordedStates().map(\.detail) == [appText("Digitando", "Typing", chinese: "正在输入"), appText("Preenchendo um campo", "Filling in a field", chinese: "正在填写字段")])
     }
 }

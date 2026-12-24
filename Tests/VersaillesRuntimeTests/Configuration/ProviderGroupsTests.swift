@@ -63,7 +63,7 @@ struct ProviderGroupsTests {
         #expect(sections.map(\.group) == [.decision, .text, .voice])
 
         let decision = sections[0]
-        #expect(decision.title == appText("Decisão", "Decision"))
+        #expect(decision.title == appText("Decisão", "Decision", chinese: "决策"))
         #expect(decision.isRequired == true)
         #expect(decision.explanation.contains(appText("torna o app funcional", "makes the app work")))
         #expect(decision.entries.map { $0.provider.id.rawValue } == ["jev", "gemini-decision"])
@@ -72,13 +72,13 @@ struct ProviderGroupsTests {
         #expect(decision.entries[1].role == .reserve)
 
         let text = sections[1]
-        #expect(text.title == appText("Texto", "Text"))
+        #expect(text.title == appText("Texto", "Text", chinese: "文本"))
         #expect(text.isRequired == false)
         #expect(text.entries.map { $0.provider.id.rawValue } == ["anthropic", "openai", "gemini", "openrouter", "ollama", "lmstudio"])
         #expect(text.entries[0].isPrimary == true)
 
         let voice = sections[2]
-        #expect(voice.title == appText("Voz", "Voice"))
+        #expect(voice.title == appText("Voz", "Voice", chinese: "语音"))
         #expect(voice.isRequired == false)
         #expect(voice.entries.map { $0.provider.id.rawValue } == ["apple-speech"])
     }

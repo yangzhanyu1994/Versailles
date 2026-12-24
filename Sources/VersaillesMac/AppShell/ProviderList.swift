@@ -488,7 +488,7 @@ struct ProviderList: View {
             }
             DecisionKeyNote(model: model, selection: selection)
             if model.state.currentStep == .completed && selection.group == .decision {
-                Toggle(appText("Usar só o modo local, sem internet", "Use only local mode, no internet"), isOn: Binding(
+                Toggle(appText("Usar só o modo local, sem internet", "Use only local mode, no internet", chinese: "仅使用本地模式，不联网"), isOn: Binding(
                     get: { model.state.fastPathOnlyMode },
                     set: { local in model.perform { try await model.flow.setFastPathOnlyMode(local) } }
                 )).disabled(model.state.fastPathOnlyMode && !model.state.configuredDecisionKeyPresent)
@@ -589,18 +589,18 @@ struct ProviderBadge: View {
             guard entry.enabled else { return pt ? "Desativado" : "Disabled" }
             return ClaudeCodeLabels.status(model.claudeState, portuguese: pt)
         }
-        guard entry.enabled else { return appText("Desativado", "Disabled") }
+        guard entry.enabled else { return appText("Desativado", "Disabled", chinese: "已停用") }
         let subscription = entry.type == .chatGPTSubscription
-        if subscription, model.chatGPT.phase == .waiting { return appText("Aguardando login…", "Waiting for sign-in…") }
+        if subscription, model.chatGPT.phase == .waiting { return appText("Aguardando login…", "Waiting for sign-in…", chinese: "等待登录…") }
         if let issue = model.issues.first(where: { $0.providerID == entry.id }) {
             if let problem = issue.secretAccessProblem { return problem.shortLabelPtBR }
-            guard issue.kind == .missingSecret else { return appText("Indisponível", "Unavailable") }
-            return subscription ? appText("Entre com o ChatGPT", "Sign In with ChatGPT") : appText("Falta a chave", "Key missing")
+            guard issue.kind == .missingSecret else { return appText("Indisponível", "Unavailable", chinese: "不可用") }
+            return subscription ? appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录") : appText("Falta a chave", "Key missing", chinese: "缺少密钥")
         }
         if subscription && !model.chatGPT.isConnected {
-            return model.chatGPT.phase == .loading ? appText("Verificando conta…", "Checking account…") : appText("Entre com o ChatGPT", "Sign In with ChatGPT")
+            return model.chatGPT.phase == .loading ? appText("Verificando conta…", "Checking account…", chinese: "正在检查账户…") : appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录")
         }
-        return status.state == .keySaved && entry.secretRef == nil ? appText("Ainda não testado", "Not tested yet") : nil
+        return status.state == .keySaved && entry.secretRef == nil ? appText("Ainda não testado", "Not tested yet", chinese: "尚未测试") : nil
     }
 
     /// Why this provider's saved key could not be read, if that is what blocks it.
@@ -810,10 +810,10 @@ private struct ProviderRow: View {
         .accessibilityLabel(appText("Ordenar ", "Reorder ") + name)
         .accessibilityValue(appText("Posição \(visualIndex + 1) de \(count)", "Position \(visualIndex + 1) of \(count)"))
         .accessibilityAdjustableAction { direction in move(direction == .increment ? 1 : -1) }
-        .accessibilityAction(named: appText("Mover para cima", "Move Up")) {
+        .accessibilityAction(named: appText("Mover para cima", "Move Up", chinese: "上移")) {
             if visualIndex > 0 { move(-1) }
         }
-        .accessibilityAction(named: appText("Mover para baixo", "Move Down")) {
+        .accessibilityAction(named: appText("Mover para baixo", "Move Down", chinese: "下移")) {
             if visualIndex < count - 1 { move(1) }
         }
 
@@ -859,10 +859,10 @@ private struct ProviderEditor: View {
         let canConnect = entry.type != .chatGPTSubscription || model.chatGPT.isConnected
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Button(action: done) { Label(appText("Lista", "List"), systemImage: "arrow.left").labelStyle(DobraLabel()) }
+                Button(action: done) { Label(appText("Lista", "List", chinese: "列表"), systemImage: "arrow.left").labelStyle(DobraLabel()) }
                 Text(entry.displayName ?? entry.type.defaultDisplayName).font(.headline)
                 Spacer()
-                Toggle(appText("Ativo", "Enabled"), isOn: $fields.entry.enabled)
+                Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: $fields.entry.enabled)
             }
             if fields.key.isEmpty && entry == fields.original {
                 if entry.type != .chatGPTSubscription {
@@ -880,9 +880,9 @@ private struct ProviderEditor: View {
                     Text(verbatim: url.absoluteString).font(.caption).foregroundStyle(Color.setupSecondary)
                 }
                 if entry.secretRef != nil {
-                    SecureField(appText("Nova chave de API", "New API key"), text: $fields.key).privacySensitive()
+                    SecureField(appText("Nova chave de API", "New API key", chinese: "新 API 密钥"), text: $fields.key).privacySensitive()
                         .onSubmit { submit(.save) }
-                    Text(appText("A chave fica nas Chaves do macOS. Deixe em branco para manter a atual.", "The key is kept in the macOS keychain. Leave this blank to keep the current one."))
+                    Text(appText("A chave fica nas Chaves do macOS. Deixe em branco para manter a atual.", "The key is kept in the macOS keychain. Leave this blank to keep the current one.", chinese: "密钥保存在 macOS 钥匙串中。留空可保留当前密钥。"))
                         .font(.caption).foregroundStyle(Color.setupSecondary)
                     ProviderKeyLink(entry: entry)
                     GeminiKeyNotes(model: model, entry: entry)
@@ -892,13 +892,15 @@ private struct ProviderEditor: View {
             if let plan = entry.openCodePlan {
                 OpenCodePlanField(plan: plan) { draft.entry = draft.entry.paid(by: $0) }
             }
+            if fields.entry.isDeepSeekPreset { DeepSeekPicker(name: $fields.entry.model, effort: $fields.entry.deepSeekEffort) }
             ProviderModelField(model: model, name: $fields.entry.model, canList: entry.type != .apple && (entry.type != .jev || entry.sharedKeyService != nil),
+                               discoveryKey: entry.isDeepSeekPreset ? fields.key : "",
                                listingEnabled: canConnect, providerID: entry.id) {
                 (fields.entry, draft.draftKey)
             }
             HStack {
-                Button(appText("Salvar", "Save")) { submit(.save) }.buttonStyle(SetupButtonStyle(prominent: true))
-                Button(entry.needsPaidTest ? appText("Testar localmente", "Test Locally") : OnboardingStrings.testConnectionLabel(locale: model.state.locale)) {
+                Button(appText("Salvar", "Save", chinese: "保存")) { submit(.save) }.buttonStyle(SetupButtonStyle(prominent: true))
+                Button(entry.needsPaidTest ? appText("Testar localmente", "Test Locally", chinese: "在本机测试") : OnboardingStrings.testConnectionLabel(locale: model.state.locale)) {
                     submit(.test)
                 }.disabled(!entry.enabled || !canConnect)
                 if changed { Text(testSaves).font(.caption) }
@@ -910,7 +912,7 @@ private struct ProviderEditor: View {
     }
 
     private var changed: Bool { !draft.key.isEmpty || draft.original != draft.entry }
-    private var testSaves: String { appText("O teste salva as alterações.", "Testing saves your changes.") }
+    private var testSaves: String { appText("O teste salva as alterações.", "Testing saves your changes.", chinese: "测试会保存你的更改。") }
 
     private func realCall(_ entry: ConfiguredProvider) -> some View {
         Button(ProviderConnectionTester.realCallActionTitlePtBR()) { submit(.paidJev) }.disabled(!entry.enabled)
@@ -942,7 +944,7 @@ final class ProviderDraft {
         guard model.ready, !model.busy else { return }
         let secret = draftKey
         if secret != nil && key.trimmingCharacters(in: .whitespacesAndNewlines).count < OnboardingFlow.minimumAPIKeyLength {
-            model.notice = appText("A chave é curta demais. Confira e tente novamente.", "The key is too short. Check it and try again.")
+            model.notice = appText("A chave é curta demais. Confira e tente novamente.", "The key is too short. Check it and try again.", chinese: "密钥过短，请检查后重试。")
             return
         }
         let typed = key

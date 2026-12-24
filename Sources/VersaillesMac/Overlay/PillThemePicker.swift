@@ -14,7 +14,7 @@ struct PillThemePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(appText("Tema da barra", "Pill Theme")).font(.headline)
+                Text(appText("Tema da barra", "Pill Theme", chinese: "悬浮窗主题")).font(.headline)
                 Text(appText("Escolha a aparência da pílula Dobra enquanto o Versailles está ativo. A mudança é imediata.", "Choose how the Dobra pill looks while Versailles is active. The change takes effect right away."))
                     .font(.callout)
                     .foregroundStyle(.secondary)

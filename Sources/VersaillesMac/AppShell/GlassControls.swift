@@ -131,7 +131,7 @@ struct MareProgress: View {
                 .stroke(Color.setupAccent.gradient, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(reduced ? 0 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1) * 360))
         }
-        .frame(width: 18, height: 18).accessibilityLabel(appText("Em andamento", "In progress"))
+        .frame(width: 18, height: 18).accessibilityLabel(appText("Em andamento", "In progress", chinese: "进行中"))
     }
 }
 

@@ -177,7 +177,7 @@ struct AppShellShortcutRulesTests {
         #expect(ShortcutRules.spoken("Ctrl+Opt+F5") == "Control Option F5")
         #expect(ShortcutRules.spoken("function+ctrl") == "Fn Control")
         #expect(ShortcutStrings.idleHint == appText("Clique para gravar um novo", "Click to record a new one"))
-        #expect(ShortcutStrings.recordingLabel == appText("Gravando atalho", "Recording shortcut"))
+        #expect(ShortcutStrings.recordingLabel == appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键"))
     }
 }
 
@@ -233,7 +233,7 @@ struct AppShellShortcutRecorderTests {
         #expect(h.log == ["suspend", "resume", "apply"])
         #expect(h.recorder.phase == .idle)
         #expect(h.recorder.warning == nil)
-        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut")])
+        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键")])
     }
 
     @Test func functionKeyAloneCompletesTheRecording() async throws {
@@ -469,12 +469,12 @@ struct AppShellShortcutRecorderTests {
         let h = Harness()
         h.recorder.start(window: nil, held: [])
         _ = h.recorder.consume(try keyDown(Key.v))
-        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut"), ShortcutRules.Refusal.needsModifier.message])
+        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键"), ShortcutRules.Refusal.needsModifier.message])
         h.recorder.cancel()
         #expect(h.recorder.phase == .idle)
         #expect(h.recorder.editorWarning == nil)
         #expect(h.recorder.warning == nil)
-        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut"), ShortcutRules.Refusal.needsModifier.message])
+        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键"), ShortcutRules.Refusal.needsModifier.message])
     }
 
     /// A warning that outlives the attempt is still announced once on cancel, even after a refusal.
@@ -485,7 +485,7 @@ struct AppShellShortcutRecorderTests {
         _ = h.recorder.consume(try keyDown(Key.space, [.command]))
         h.recorder.cancel()
         #expect(h.recorder.editorWarning == ShortcutRules.Refusal.previousLost.message)
-        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut"), ShortcutRules.Refusal.reserved.message,
+        #expect(h.spoken == [appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键"), ShortcutRules.Refusal.reserved.message,
                              ShortcutRules.Refusal.previousLost.message])
     }
 

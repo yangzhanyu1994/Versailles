@@ -32,7 +32,7 @@ struct ModelPicker: View {
                 }
                 .overlay {
                     if matches.isEmpty {
-                        Label(appText("Nenhum modelo encontrado.", "No models found."), systemImage: "magnifyingglass").labelStyle(DobraLabel())
+                        Label(appText("Nenhum modelo encontrado.", "No models found.", chinese: "未找到模型。"), systemImage: "magnifyingglass").labelStyle(DobraLabel())
                             .font(.callout.weight(.medium))
                     }
                 }
@@ -59,7 +59,7 @@ struct ModelPicker: View {
         return HStack(spacing: 7) {
             DobraIcon(systemName: "magnifyingglass").fontWeight(.medium)
                 .foregroundStyle(searching ? accent : ink).accessibilityHidden(true)
-            TextField(appText("Buscar modelos", "Search models"), text: $search, prompt: Text(appText("Buscar modelos", "Search models")).foregroundColor(ink.opacity(0.76)))
+            TextField(appText("Buscar modelos", "Search models", chinese: "搜索模型"), text: $search, prompt: Text(appText("Buscar modelos", "Search models", chinese: "搜索模型")).foregroundColor(ink.opacity(0.76)))
                 .textFieldStyle(.plain).focused($searching)
                 .onKeyPress(.downArrow) { move(1, in: matches) }
                 .onKeyPress(.upArrow) { move(-1, in: matches) }
@@ -72,13 +72,13 @@ struct ModelPicker: View {
                     DobraIcon(systemName: "xmark.circle.fill").frame(width: 22, height: 24)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityLabel(appText("Limpar busca", "Clear search")).help(appText("Limpar busca", "Clear search"))
+                .buttonStyle(.plain).accessibilityLabel(appText("Limpar busca", "Clear search", chinese: "清除搜索")).help(appText("Limpar busca", "Clear search", chinese: "清除搜索"))
             }
             Text(count == total ? "\(total)" : appText("\(count) de \(total)", "\(count) of \(total)"))
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 .padding(.horizontal, 8).frame(height: 20).fixedSize()
                 .background(accent.opacity(0.11), in: Capsule())
-                .accessibilityLabel(count == 1 ? appText("1 modelo", "1 model") : appText("\(count) modelos", "\(count) models"))
+                .accessibilityLabel(count == 1 ? appText("1 modelo", "1 model", chinese: "1 个模型") : appText("\(count) modelos", "\(count) models"))
         }
         .padding(.horizontal, 10).frame(height: 36)
         .background(ink.opacity(0.045), in: shape)

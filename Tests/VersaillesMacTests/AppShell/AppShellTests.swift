@@ -1834,7 +1834,7 @@ struct AppShellTests {
         let entry = ConfiguredProvider.chatGPTSubscription()
         try await model.save(entry)
         let badge = ProviderBadge(model: model, entry: entry)
-        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT"))
+        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
         let account = model.chatGPT
         #expect(!account.takePlanNotice())
         try await fixture.connectChatGPT()
@@ -1855,7 +1855,7 @@ struct AppShellTests {
             model.connectionStatuses[entry.id]?.state != .keySaved ||
                 !model.issues.contains(where: { $0.providerID == entry.id && $0.kind == .missingSecret })
         }
-        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT"))
+        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
         #expect(model.connectionStatuses[entry.id]?.state == .keySaved)
         #expect(model.issues.contains { $0.providerID == entry.id && $0.kind == .missingSecret })
         try await fixture.connectChatGPT()
@@ -1863,7 +1863,7 @@ struct AppShellTests {
         #expect(!account.takePlanNotice())
         fixture.transport.addResponse(.init(statusCode: 401, body: Data()), for: endpoint)
         await model.checkProvider(entry)
-        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT"))
+        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
         #expect(model.connectionError(for: entry.id) == appText("Entre de novo com o ChatGPT.", "Sign in with ChatGPT again."))
     }
 
@@ -1892,7 +1892,7 @@ struct AppShellTests {
         await model.refreshConnectionStatuses()
         #expect(model.connectionStatuses[entry.id]?.state == .verified)
         #expect(!model.chatGPT.isConnected)
-        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT"))
+        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
 
         // Simulate `invalid_grant` removing the session while status is still `.verified`.
         try await fixture.connectChatGPT()
@@ -1901,7 +1901,7 @@ struct AppShellTests {
         try await fixture.secrets.removeSecret(for: ChatGPTSecretStoreAdapter.ref(for: .session))
         await model.refreshConnectionStatuses()
         #expect(!model.chatGPT.isConnected)
-        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT"))
+        #expect(badge.label == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
     }
 
     @Test func chatGPTListsBeforeSavingAndPreservesTheAccountAndCatalogOrder() async throws {

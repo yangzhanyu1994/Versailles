@@ -8,7 +8,7 @@ struct ReduceNoiseCopy: Equatable, Sendable {
     let detail: String
 
     init(preferredLanguages: [String] = Locale.preferredLanguages) {
-        title = appText("Reduzir ruído", "Reduce noise", preferredLanguages: preferredLanguages)
+        title = appText("Reduzir ruído", "Reduce noise", chinese: "降噪", preferredLanguages: preferredLanguages)
         detail = appText("Ajuda em lugar barulhento. Enquanto estiver ligado, outros apps podem receber o som do microfone bem mais baixo.",
                          "Helps in noisy places. While it's on, other apps may get a much quieter microphone.",
                          preferredLanguages: preferredLanguages)

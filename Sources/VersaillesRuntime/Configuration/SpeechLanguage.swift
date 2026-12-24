@@ -1,10 +1,12 @@
 import Foundation
+import VersaillesCore
 
 /// The language the person speaks to the app, and the one it speaks back in.
 public enum SpeechLanguage: String, CaseIterable, Hashable, Sendable {
     case automatic
     case portuguese
     case english
+    case simplifiedChinese
 
     public static let defaultsKey = "Versailles.speechLanguage"
 
@@ -25,8 +27,10 @@ public enum SpeechLanguage: String, CaseIterable, Hashable, Sendable {
     ) -> String {
         switch self {
         case .portuguese: return "pt-BR"
+        case .simplifiedChinese: return "zh-CN"
         case .english: return "en-US"
         case .automatic:
+            if usesSimplifiedChinese(preferredLanguages) { return "zh-CN" }
             let speaksPortuguese = preferredLanguages.contains { $0.lowercased().hasPrefix("pt") }
                 || ["BR", "PT"].contains(region?.uppercased() ?? "")
             return speaksPortuguese ? "pt-BR" : "en-US"
@@ -35,15 +39,16 @@ public enum SpeechLanguage: String, CaseIterable, Hashable, Sendable {
 
     /// The selector in Settings › Voice.
     public static func settingTitle(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
-        appText("Idioma da fala", "Speech language", preferredLanguages: preferredLanguages)
+        appText("Idioma da fala", "Speech language", chinese: "语音语言", preferredLanguages: preferredLanguages)
     }
 
     /// Each language is named in itself, so it is found whatever the app's language.
     public func title(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
         switch self {
-        case .automatic: appText("Automático", "Automatic", preferredLanguages: preferredLanguages)
+        case .automatic: appText("Automático", "Automatic", chinese: "自动", preferredLanguages: preferredLanguages)
         case .portuguese: "Português"
         case .english: "English"
+        case .simplifiedChinese: "简体中文"
         }
     }
 }

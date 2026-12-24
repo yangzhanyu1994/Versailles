@@ -4,6 +4,15 @@ import FoundationNetworking
 #endif
 import VersaillesCore
 
+public enum DeepSeekModels {
+    public static let flash = "deepseek-flash"
+    public static let pro = "deepseek-v4-pro"
+
+    public static func supportsImages(_ model: String) -> Bool {
+        [flash, "deepseek-v4-flash", "deepseek-v4-flash-vision-exp"].contains(model)
+    }
+}
+
 /// Portable streaming generator for OpenAI-compatible Chat Completions APIs.
 ///
 /// Covers OpenAI, OpenRouter, Ollama, LM Studio, and any compatible endpoint by swapping
@@ -207,6 +216,7 @@ public struct OpenAICompatibleGenerator: GeneratorProvider, Sendable {
     static func effortLadder(for request: RichGenerationRequest, configuration: Configuration) -> [String?] {
         if let own = request.base.reasoningEffort, !own.isEmpty { return [own] }
         guard let effort = configuration.reasoningEffort, !effort.isEmpty else { return [nil] }
+        if configuration.baseURL.host == "api.deepseek.com" { return [effort] }
         var ladder: [String?] = [effort]
         if effort != "low" { ladder.append("low") }
         ladder.append(nil)
@@ -261,6 +271,16 @@ public struct OpenAICompatibleGenerator: GeneratorProvider, Sendable {
             }
         }
 
+        if configuration.baseURL.host?.lowercased() == "api.deepseek.com",
+           !DeepSeekModels.supportsImages(model),
+           base.messages.contains(where: { message in
+               message.content.contains { part in
+                   if case .image = part { return true }
+                   return false
+               }
+           }) {
+            throw VersaillesError.invalidInput("DeepSeek image input requires Flash")
+        }
         let encodedMessages = base.messages.map(encodeMessage)
         var payload: [String: Any] = [
             "model": model,
@@ -277,7 +297,12 @@ public struct OpenAICompatibleGenerator: GeneratorProvider, Sendable {
             payload["temperature"] = temperature
         }
         if let reasoningEffort = base.reasoningEffort ?? configuration.reasoningEffort, !reasoningEffort.isEmpty {
-            payload["reasoning_effort"] = reasoningEffort
+            if configuration.baseURL.host == "api.deepseek.com" {
+                payload["thinking"] = ["type": reasoningEffort == "none" ? "disabled" : "enabled"]
+                if reasoningEffort != "none" { payload["reasoning_effort"] = reasoningEffort }
+            } else {
+                payload["reasoning_effort"] = reasoningEffort
+            }
         }
         if !base.stopSequences.isEmpty {
             payload["stop"] = base.stopSequences

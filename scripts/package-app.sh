@@ -182,6 +182,7 @@ cat > "$APP_DEST/Contents/Info.plist" <<'PLIST'
     <array>
         <string>en</string>
         <string>pt-BR</string>
+        <string>zh-Hans</string>
     </array>
     <key>CFBundleName</key>
     <string>Versailles</string>
@@ -226,6 +227,13 @@ cat > "$APP_DEST/Contents/Resources/pt-BR.lproj/InfoPlist.strings" <<'STRINGS'
 "NSSpeechRecognitionUsageDescription" = "Transcrever comandos de voz para o Versailles.";
 STRINGS
 
+mkdir -p "$APP_DEST/Contents/Resources/zh-Hans.lproj"
+cat > "$APP_DEST/Contents/Resources/zh-Hans.lproj/InfoPlist.strings" <<'STRINGS'
+"NSAudioCaptureUsageDescription" = "Versailles 仅使用 Mac 正在播放的声音来区分你的语音和背景音乐，不会将声音保存到文件。";
+"NSMicrophoneUsageDescription" = "开启聆听后，Versailles 需要使用麦克风接收你的语音指令。";
+"NSSpeechRecognitionUsageDescription" = "将你对 Versailles 说的指令转写为文字。";
+STRINGS
+plutil -lint "$APP_DEST/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
 plutil -lint "$APP_DEST/Contents/Info.plist" "$APP_DEST/Contents/Resources/en.lproj/InfoPlist.strings" \
     "$APP_DEST/Contents/Resources/pt-BR.lproj/InfoPlist.strings"
 

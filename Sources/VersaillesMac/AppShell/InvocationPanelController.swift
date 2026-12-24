@@ -1675,7 +1675,7 @@ public final class InvocationPanelController {
         liveSpeechCreatedItem = nil
         liveSpeechIgnoredRequest = nil
         if holding, isOpen, failureTask == nil {
-            model.update(phase: model.phase, mode: model.mode, announcement: appText("Parei", "Stopped"), audioLevel: model.audioLevel)
+            model.update(phase: model.phase, mode: model.mode, announcement: appText("Parei", "Stopped", chinese: "已停止"), audioLevel: model.audioLevel)
         }
         let previous = liveSpeechStopTask
         let keepsMicrophone = holding || conversing

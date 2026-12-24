@@ -6,7 +6,7 @@ import VersaillesRuntime
 
 extension SharedKeyService.Use {
     var switchTitle: String {
-        self == .decision ? appText("Usar para decidir", "Use for deciding") : appText("Usar para escrever", "Use for writing")
+        self == .decision ? appText("Usar para decidir", "Use for deciding", chinese: "用于决策") : appText("Usar para escrever", "Use for writing", chinese: "用于写作")
     }
 }
 
@@ -121,7 +121,7 @@ final class SharedKeyDraft {
 
     private func tooShort(_ model: ShellModel) -> Bool {
         guard secret != nil, key.trimmingCharacters(in: .whitespacesAndNewlines).count < OnboardingFlow.minimumAPIKeyLength else { return false }
-        model.notice = appText("A chave é curta demais. Confira e tente novamente.", "The key is too short. Check it and try again.")
+        model.notice = appText("A chave é curta demais. Confira e tente novamente.", "The key is too short. Check it and try again.", chinese: "密钥过短，请检查后重试。")
         return true
     }
 }
@@ -152,14 +152,14 @@ struct SharedKeyEditor: View {
             HStack {
                 Text(service.displayName).font(.headline)
                 Spacer()
-                Button(appText("Cancelar", "Cancel"), action: done)
+                Button(appText("Cancelar", "Cancel", chinese: "取消"), action: done)
             }
             if draft.needsKey {
-                SecureField(appText("Chave de API", "API key"), text: $fields.key).privacySensitive().onSubmit(save)
+                SecureField(appText("Chave de API", "API key", chinese: "API 密钥"), text: $fields.key).privacySensitive().onSubmit(save)
                 HStack {
                     ProviderKeyLink(entry: service.preset(.decision))
                     if draft.ownKey {
-                        Button(appText("Usar a chave salva", "Use the saved key")) { draft.useAnotherKey(false) }.disabled(model.busy)
+                        Button(appText("Usar a chave salva", "Use the saved key", chinese: "使用已保存的密钥")) { draft.useAnotherKey(false) }.disabled(model.busy)
                     }
                     Spacer()
                     Text(appText("A chave só vai para \(service.host).", "The key only goes to \(service.host)."))
@@ -170,7 +170,7 @@ struct SharedKeyEditor: View {
                     Text(appText("Usa a chave do \(service.displayName) que já está salva.", "Uses the \(service.displayName) key that is already saved."))
                         .font(.callout).foregroundStyle(Color.setupSecondary)
                     Spacer()
-                    Button(appText("Usar outra chave", "Use Another Key")) { draft.useAnotherKey(true) }.disabled(model.busy)
+                    Button(appText("Usar outra chave", "Use Another Key", chinese: "使用其他密钥")) { draft.useAnotherKey(true) }.disabled(model.busy)
                 }
             }
             if service == .openCode {
@@ -192,11 +192,11 @@ struct SharedKeyEditor: View {
                 }
             }
             HStack {
-                Button(appText("Salvar provedor", "Save Provider"), action: save)
+                Button(appText("Salvar provedor", "Save Provider", chinese: "保存服务商"), action: save)
                     .buttonStyle(SetupButtonStyle(prominent: true))
                     .disabled(!draft.canSave)
                 if service == .openCode {
-                    Button(appText("Testar chave", "Test Key")) { draft.test(model: model) }
+                    Button(appText("Testar chave", "Test Key", chinese: "测试密钥")) { draft.test(model: model) }
                         .disabled(draft.needsKey && draft.key.isEmpty)
                 }
             }
@@ -207,7 +207,7 @@ struct SharedKeyEditor: View {
     }
 
     private var planNote: String {
-        if draft.planIsByHand { return appText("Escolhido por você.", "Chosen by you.") }
+        if draft.planIsByHand { return appText("Escolhido por você.", "Chosen by you.", chinese: "由你选择。") }
         guard draft.found else {
             return appText("O Versailles descobre ao testar ou salvar a chave.", "Versailles finds out when it tests or saves the key.")
         }
@@ -224,7 +224,7 @@ struct SharedKeyEditor: View {
 
 extension OpenCodePlan {
     var title: String {
-        self == .go ? appText("Plano Go", "Go Plan") : appText("Saldo da API", "API Balance")
+        self == .go ? appText("Plano Go", "Go Plan") : appText("Saldo da API", "API Balance", chinese: "API 余额")
     }
 }
 
@@ -236,7 +236,7 @@ struct OpenCodePlanField: View {
 
     var body: some View {
         HStack {
-            Picker(appText("Pago com", "Paid with"), selection: Binding(get: { plan }, set: { if $0 != plan { choose($0) } })) {
+            Picker(appText("Pago com", "Paid with", chinese: "付款方式"), selection: Binding(get: { plan }, set: { if $0 != plan { choose($0) } })) {
                 ForEach([OpenCodePlan.balance, .go], id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented).fixedSize()

@@ -134,7 +134,7 @@ struct LiveWordsTests {
     @MainActor @Test func thePillSaysGoAheadThenTheWordsThenWhatWasDone() {
         let model = InvocationPanelModel()
         model.listening = .held
-        model.update(phase: .listening, mode: .voiceOnly, announcement: appText("Pronto. Fale.", "Ready. Speak."), audioLevel: 0)
+        model.update(phase: .listening, mode: .voiceOnly, announcement: appText("Pronto. Fale.", "Ready. Speak.", chinese: "已就绪，请说话。"), audioLevel: 0)
         #expect(model.showsLiveWords && model.liveNote == MentionPanelStrings.speakNow())
         model.hear("abre as notas")
         #expect(model.liveNote == nil && model.heard == "abre as notas")

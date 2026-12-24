@@ -4,13 +4,13 @@ import VersaillesRuntime
 
 /// Read once: the pill redraws many times a second.
 private enum DobraTitles {
-    static let idle = appText("Pronto", "Ready")
-    static let listening = appText("Ouvindo", "Listening")
-    static let thinking = appText("Pensando", "Thinking")
-    static let acting = appText("Agindo", "Working")
-    static let awaitingConfirmation = appText("Confirmação", "Confirmation")
-    static let interrupted = appText("Interrompido", "Interrupted")
-    static let error = appText("Erro", "Error")
+    static let idle = appText("Pronto", "Ready", chinese: "就绪")
+    static let listening = appText("Ouvindo", "Listening", chinese: "正在聆听")
+    static let thinking = appText("Pensando", "Thinking", chinese: "正在思考")
+    static let acting = appText("Agindo", "Working", chinese: "正在执行")
+    static let awaitingConfirmation = appText("Confirmação", "Confirmation", chinese: "确认操作")
+    static let interrupted = appText("Interrompido", "Interrupted", chinese: "已中断")
+    static let error = appText("Erro", "Error", chinese: "错误")
 }
 
 extension AgentState {

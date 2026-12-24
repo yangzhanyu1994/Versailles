@@ -45,7 +45,7 @@ struct InvocationSessionTests {
         #expect(session.remainingTimeout == .seconds(10))
         #expect(effects == [
             .openMicrophone,
-            .announce(appText("Pronto. Fale ou digite.", "Ready. Speak or type.")),
+            .announce(appText("Pronto. Fale ou digite.", "Ready. Speak or type.", chinese: "已就绪，请说话或输入文字。")),
         ])
     }
 
@@ -93,7 +93,7 @@ struct InvocationSessionTests {
         #expect(session.state == .text)
         #expect(!session.isMicrophoneOpen)
         #expect(!effects.contains(.openMicrophone))
-        #expect(effects == [.announce(appText("Pronto. Digite.", "Ready. Type."))])
+        #expect(effects == [.announce(appText("Pronto. Digite.", "Ready. Type.", chinese: "已就绪，请输入文字。"))])
     }
 
     @Test("textOnly mode never requests the microphone and ignores speech events")
@@ -108,7 +108,7 @@ struct InvocationSessionTests {
         #expect(session.state == .text)
         #expect(!session.isMicrophoneOpen)
         #expect(!startEffects.contains(.openMicrophone))
-        #expect(startEffects == [.announce(appText("Pronto. Digite.", "Ready. Type."))])
+        #expect(startEffects == [.announce(appText("Pronto. Digite.", "Ready. Type.", chinese: "已就绪，请输入文字。"))])
 
         #expect(session.handle(.userSpeechStarted).isEmpty)
         #expect(session.handle(.endpointReached).isEmpty)
@@ -129,7 +129,7 @@ struct InvocationSessionTests {
         #expect(session.isMicrophoneOpen)
         #expect(startEffects == [
             .openMicrophone,
-            .announce(appText("Pronto. Fale.", "Ready. Speak.")),
+            .announce(appText("Pronto. Fale.", "Ready. Speak.", chinese: "已就绪，请说话。")),
         ])
 
         #expect(session.handle(.keyPressed).isEmpty)
@@ -158,7 +158,7 @@ struct InvocationSessionTests {
         #expect(session.state == .text)
         #expect(!session.isMicrophoneOpen)
         #expect(!effects.contains(.openMicrophone))
-        #expect(effects == [.announce(appText("Pronto. Digite.", "Ready. Type."))])
+        #expect(effects == [.announce(appText("Pronto. Digite.", "Ready. Type.", chinese: "已就绪，请输入文字。"))])
     }
 
     // MARK: - Voice flow

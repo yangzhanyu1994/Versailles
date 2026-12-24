@@ -105,9 +105,9 @@ struct SystemAudioOfferRow: View {
             HStack(spacing: 8) {
                 Text(offer.text()).font(.caption).foregroundStyle(Color.setupSecondary)
                 if offer == .offered {
-                    Button(appText("Permitir", "Allow")) { Task { await model.allowSystemAudio() } }
+                    Button(appText("Permitir", "Allow", chinese: "允许")) { Task { await model.allowSystemAudio() } }
                         .controlSize(.small).fixedSize()
-                        .accessibilityLabel(appText("Permitir o som do Mac", "Allow Mac sound"))
+                        .accessibilityLabel(appText("Permitir o som do Mac", "Allow Mac sound", chinese: "允许访问 Mac 音频"))
                 }
             }
         }
@@ -125,7 +125,7 @@ struct ReopenAppRow: View {
                              "Turned it on and it still shows as pending? macOS may need the app to reopen."))
                     .font(.callout).foregroundStyle(Color.setupSecondary).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Button(appText("Reabrir o Versailles", "Reopen Versailles")) { Task { await model.reopenApp() } }
+                Button(appText("Reabrir o Versailles", "Reopen Versailles", chinese: "重新打开 Versailles")) { Task { await model.reopenApp() } }
                     .fixedSize()
             }
         }

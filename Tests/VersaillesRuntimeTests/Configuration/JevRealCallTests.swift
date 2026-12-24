@@ -232,14 +232,14 @@ struct JevRealCallTests {
         let initial = await flow.connectionStatuses(in: config)
         #expect(initial[jevID]?.state == .keySaved)
         #expect(initial[quebraID]?.state == .keySaved)
-        #expect(initial[jevID]?.labelPtBR == appText("Chave salva", "Key saved"))
+        #expect(initial[jevID]?.labelPtBR == appText("Chave salva", "Key saved", chinese: "已保存密钥"))
 
         // 422 → failed with a closed code; the other provider is untouched.
         _ = await flow.testProviderWithRealCall(providerID: jevID, in: config)
         let failed = await flow.connectionStatus(for: jevID)
         #expect(failed.state == .failed)
         #expect(failed.code == "request_rejected")
-        #expect(failed.labelPtBR == appText("Falhou no último teste", "Failed the last test"))
+        #expect(failed.labelPtBR == appText("Falhou no último teste", "Failed the last test", chinese: "上次测试失败"))
         #expect(failed.detailPtBR == appText("O provedor recusou o pedido de teste.", "The provider rejected the test request."))
         let untouched = await flow.connectionStatus(for: quebraID)
         #expect(untouched.state == .keySaved)

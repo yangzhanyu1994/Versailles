@@ -9,7 +9,7 @@ import VersaillesRuntime
 @MainActor
 enum ShortcutRules {
     /// The space bar, as keycaps and VoiceOver name it.
-    nonisolated static let space = appText("Espaço", "Space")
+    nonisolated static let space = appText("Espaço", "Space", chinese: "空格键")
     /// The modifiers a shortcut can carry. Caps Lock and the numeric-pad flag are ignored on purpose.
     static let relevant = ModifierChord.relevant
     private static let trigger: NSEvent.ModifierFlags = [.control, .option, .command]
@@ -147,10 +147,10 @@ enum ShortcutRules {
             case "shift": "Shift"
             case "fn", "function": "Fn"
             case "space": space
-            case "up": appText("Seta para cima", "Up Arrow")
-            case "down": appText("Seta para baixo", "Down Arrow")
-            case "left": appText("Seta para a esquerda", "Left Arrow")
-            case "right": appText("Seta para a direita", "Right Arrow")
+            case "up": appText("Seta para cima", "Up Arrow", chinese: "上箭头")
+            case "down": appText("Seta para baixo", "Down Arrow", chinese: "下箭头")
+            case "left": appText("Seta para a esquerda", "Left Arrow", chinese: "左箭头")
+            case "right": appText("Seta para a direita", "Right Arrow", chinese: "右箭头")
             default: part.count == 1 || isFunctionKey(String(part)) ? part.uppercased() : display(String(part))
             }
         }.joined(separator: " ")
@@ -162,8 +162,8 @@ enum ShortcutRules {
 enum ShortcutStrings {
     static let howToUse = appText("Segure para falar, toque para digitar", "Hold to talk, tap to type")
     static let idleTitle = appText("Clique e pressione o novo atalho", "Click and press the new shortcut")
-    static let recordingTitle = appText("Pressione as teclas…", "Press the keys…")
-    static let recordingLabel = appText("Gravando atalho", "Recording shortcut")
+    static let recordingTitle = appText("Pressione as teclas…", "Press the keys…", chinese: "请按下组合键…")
+    static let recordingLabel = appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键")
     static let recordingHint = appText("Pressione as teclas. Esc cancela.", "Press the keys. Esc cancels.")
     static let idleHint = appText("Clique para gravar um novo", "Click to record a new one")
     static func idleLabel(current value: String) -> String { appText("Atalho atual: ", "Current shortcut: ") + ShortcutRules.spoken(value) }

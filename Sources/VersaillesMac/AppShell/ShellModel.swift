@@ -437,7 +437,7 @@ public final class ShellModel {
             throw error
         }
         await update()
-        notice = appText("Atalho ativo.", "Shortcut on.")
+        notice = appText("Atalho ativo.", "Shortcut on.", chinese: "快捷键已启用。")
     }
 
     func testDemo() async throws {
@@ -566,7 +566,7 @@ public final class ShellModel {
 
     func presentConnectionReport(_ report: ProviderConnectionReport?) async {
         await refreshConnectionStatuses()
-        notice = report?.messagePtBR ?? appText("Provedor indisponível.", "Provider unavailable.")
+        notice = report?.messagePtBR ?? appText("Provedor indisponível.", "Provider unavailable.", chinese: "服务商不可用。")
         guard let report, report.failure != .cancelled, report.failure != .noFreeEndpoint else { return }
         modelListErrors[report.providerID] = nil
         connectionErrors[report.providerID] = report.isSuccess ? nil : report.messagePtBR

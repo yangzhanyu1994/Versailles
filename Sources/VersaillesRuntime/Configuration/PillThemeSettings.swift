@@ -13,8 +13,8 @@ public enum PillTheme: String, CaseIterable, Codable, Hashable, Sendable {
     public var titlePtBR: String {
         switch self {
         case .liquidGlass: "Liquid Glass"
-        case .dark: appText("Escuro", "Dark")
-        case .light: appText("Claro", "Light")
+        case .dark: appText("Escuro", "Dark", chinese: "深色")
+        case .light: appText("Claro", "Light", chinese: "浅色")
         }
     }
 
@@ -22,7 +22,7 @@ public enum PillTheme: String, CaseIterable, Codable, Hashable, Sendable {
     public var summaryPtBR: String {
         switch self {
         case .liquidGlass: appText("Transparente, igual ao vidro da tela inicial (padrão).", "Transparent, like the glass on the welcome screen (default).")
-        case .dark: appText("Azul-escuro clássico.", "Classic dark blue.")
+        case .dark: appText("Azul-escuro clássico.", "Classic dark blue.", chinese: "经典深蓝色。")
         case .light: appText("Claro suave, com transparência discreta.", "Soft and light, with subtle transparency.")
         }
     }

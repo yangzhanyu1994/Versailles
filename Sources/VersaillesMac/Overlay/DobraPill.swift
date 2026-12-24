@@ -532,9 +532,9 @@ private struct PillLabel: ViewModifier {
 
 /// Read once: the pill redraws many times a second.
 private enum PillButtons {
-    static let stop = appText("Parar", "Stop")
-    static let close = appText("Fechar", "Close")
-    static let retry = appText("Tentar de novo", "Try Again")
-    static let cancel = appText("Cancelar", "Cancel")
-    static let confirm = appText("Confirmar", "Confirm")
+    static let stop = appText("Parar", "Stop", chinese: "停止")
+    static let close = appText("Fechar", "Close", chinese: "关闭")
+    static let retry = appText("Tentar de novo", "Try Again", chinese: "重试")
+    static let cancel = appText("Cancelar", "Cancel", chinese: "取消")
+    static let confirm = appText("Confirmar", "Confirm", chinese: "确认")
 }

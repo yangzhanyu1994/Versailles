@@ -59,7 +59,7 @@ public final class ShellWindow: NSObject, NSWindowDelegate {
         }
         super.init()
         window.delegate = self
-        window.title = onboarding ? appText("Configurar Versailles", "Set Up Versailles") : appText("Ajustes do Versailles", "Versailles Settings")
+        window.title = onboarding ? appText("Configurar Versailles", "Set Up Versailles", chinese: "设置 Versailles") : appText("Ajustes do Versailles", "Versailles Settings", chinese: "Versailles 设置")
         window.isReleasedWhenClosed = false
         window.hasShadow = true
         // Narrower, the names of the tabs would be cut.

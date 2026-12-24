@@ -39,8 +39,8 @@ struct ShortcutInterruptTests {
         try? await Task.sleep(for: .milliseconds(50))
 
         #expect(await collector.interrupts() == [.shortcut])
-        #expect(overlay.recordedStates().contains(OverlayStateRecord(state: .interrupted, detail: appText("Interrompido (atalho)", "Interrupted (shortcut)"))))
-        #expect(!overlay.recordedStates().contains { $0.detail == appText("Interrompido (Esc×2)", "Interrupted (Esc×2)") })
+        #expect(overlay.recordedStates().contains(OverlayStateRecord(state: .interrupted, detail: appText("Interrompido (atalho)", "Interrupted (shortcut)", chinese: "已中断（快捷键）"))))
+        #expect(!overlay.recordedStates().contains { $0.detail == appText("Interrompido (Esc×2)", "Interrupted (Esc×2)", chinese: "已中断（连按两次 Esc）") })
         await collector.stop()
         await coordinator.stop()
     }

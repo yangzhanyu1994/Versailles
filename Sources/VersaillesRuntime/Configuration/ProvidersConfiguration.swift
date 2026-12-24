@@ -101,7 +101,25 @@ public struct ConfiguredProvider: Hashable, Codable, Sendable {
     public var priority: Int
     public var enabled: Bool
     public var baseURL: URL?
-    public var model: String
+    public var model: String {
+        didSet {
+            if isDeepSeekPreset { refreshDeepSeekCapabilities() }
+        }
+    }
+
+    public var deepSeekEffort: String {
+        get { options["deepSeekEffort"] ?? "" }
+        set { options["deepSeekEffort"] = ["none", "low", "high", "max"].contains(newValue) ? newValue : nil }
+    }
+
+    public var isDeepSeekPreset: Bool {
+        type == .openAICompatible && options["preset"] == "deepseek"
+    }
+
+    mutating func refreshDeepSeekCapabilities() {
+        capabilities = [.textInput, .textGeneration, .streamingOutput]
+        if DeepSeekModels.supportsImages(model) { capabilities.insert(.imageInput) }
+    }
     public var secretRef: SecretRef?
     public var limits: ProviderLimits?
     public var options: [String: String]
@@ -575,6 +593,7 @@ public extension ConfiguredProvider {
     /// Other endpoints (Ollama, LM Studio, OpenRouter) are sent nothing.
     var defaultReasoningEffort: String? {
         guard type == .openAICompatible, let host = baseURL?.host?.lowercased() else { return nil }
+        if isDeepSeekPreset { return deepSeekEffort.isEmpty ? nil : deepSeekEffort }
         if host == "api.openai.com" { return "none" }
         guard host == Self.quebraGalhoBaseURL.host else { return nil }
         return model.lowercased().hasPrefix("gpt-") ? "none" : "low"

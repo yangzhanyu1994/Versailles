@@ -5,6 +5,14 @@ import VersaillesCore
 
 @Suite("Language of the app and of the speech")
 struct SpeechLanguageTests {
+    @Test func simplifiedChineseLabels() {
+        for tag in ["zh", "zh-Hans", "zh_CN", "zh-SG"] {
+            #expect(SpeechLanguage.settingTitle(preferredLanguages: [tag]) == "语音语言")
+            #expect(SpeechLanguage.automatic.title(preferredLanguages: [tag]) == "自动")
+        }
+        #expect(SpeechLanguage.simplifiedChinese.locale(preferredLanguages: ["en"]) == "zh-CN")
+    }
+
     @Test func sentencesArePortugueseOnlyWhenItIsTheFirstLanguage() {
         func text(_ languages: [String]) -> String { appText("Ajustes", "Settings", preferredLanguages: languages) }
         #expect(text(["pt-BR"]) == "Ajustes")
@@ -17,6 +25,8 @@ struct SpeechLanguageTests {
     }
 
     @Test(arguments: [
+        (["zh-Hans-SG"], "SG", "zh-CN"),
+        (["zh-CN"], "BR", "zh-CN"),
         (["pt-BR"], "US", "pt-BR"),
         (["en-US", "pt-PT"], "US", "pt-BR"),
         (["en-US"], "BR", "pt-BR"),
@@ -47,8 +57,8 @@ struct SpeechLanguageTests {
     @Test func theSelectorReadsInBothLanguages() {
         #expect(SpeechLanguage.settingTitle(preferredLanguages: ["pt-BR"]) == "Idioma da fala")
         #expect(SpeechLanguage.settingTitle(preferredLanguages: ["en-US"]) == "Speech language")
-        #expect(SpeechLanguage.allCases.map { $0.title(preferredLanguages: ["pt-BR"]) } == ["Automático", "Português", "English"])
-        #expect(SpeechLanguage.allCases.map { $0.title(preferredLanguages: ["en-US"]) } == ["Automatic", "Português", "English"])
+        #expect(SpeechLanguage.allCases.map { $0.title(preferredLanguages: ["pt-BR"]) } == ["Automático", "Português", "English", "简体中文"])
+        #expect(SpeechLanguage.allCases.map { $0.title(preferredLanguages: ["en-US"]) } == ["Automatic", "Português", "English", "简体中文"])
     }
 
     /// Setup saved in one language opens in the language of the system.

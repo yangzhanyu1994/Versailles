@@ -172,7 +172,7 @@ struct ClaudeCodeSubscriptionConfigurationTests {
         #expect(built.issues.isEmpty)
         let generator = try #require(await built.registry.generatorProvider())
         #expect(generator is ClaudeCodeGenerator)
-        #expect(generator.displayName == appText("Claude (sua assinatura)", "Claude (your subscription)"))
+        #expect(generator.displayName == appText("Claude (sua assinatura)", "Claude (your subscription)", chinese: "Claude（已有订阅）"))
     }
 
     // MARK: - Retry on the next text model

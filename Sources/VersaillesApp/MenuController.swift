@@ -12,8 +12,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let idleDemo = CommandLine.arguments.contains("--demo-idle")
     private var once: Bool { idleDemo || CommandLine.arguments.contains("--demo") }
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private let activate = NSMenuItem(title: appText("Ativar demonstração", "Start Demo"), action: #selector(toggle), keyEquivalent: "")
-    private let listen = NSMenuItem(title: appText("Ativar escuta", "Start Listening"), action: #selector(toggleListening), keyEquivalent: "")
+    private let activate = NSMenuItem(title: appText("Ativar demonstração", "Start Demo", chinese: "开始演示"), action: #selector(toggle), keyEquivalent: "")
+    private let listen = NSMenuItem(title: appText("Ativar escuta", "Start Listening", chinese: "开始聆听"), action: #selector(toggleListening), keyEquivalent: "")
     /// Calling by voice is on and cannot work: what is missing. The click shows it in Ajustes.
     private let notListening = NSMenuItem(title: "", action: #selector(voiceSettings), keyEquivalent: "")
     private let notListeningLine = NSMenuItem.separator()
@@ -76,9 +76,9 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         listen.target = self
         activate.target = self
         menu.addItem(listen)
-        menu.addItem(withTitle: appText("Digitar comando…", "Type a Command…"), action: #selector(typeCommand), keyEquivalent: "").target = self
+        menu.addItem(withTitle: appText("Digitar comando…", "Type a Command…", chinese: "输入指令…"), action: #selector(typeCommand), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: appText("Ajustes…", "Settings…"), action: #selector(preferences), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: appText("Ajustes…", "Settings…", chinese: "设置…"), action: #selector(preferences), keyEquivalent: ",").target = self
         menu.addItem(withTitle: FailureReportStrings.reportAction() + "…",
                      action: #selector(reportFailure), keyEquivalent: "").target = self
         menu.addItem(activate)
@@ -91,7 +91,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(update)
         menu.delegate = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: appText("Sair do Versailles", "Quit Versailles"), action: #selector(NSApplication.terminate(_:)),
+        menu.addItem(withTitle: appText("Sair do Versailles", "Quit Versailles", chinese: "退出 Versailles"), action: #selector(NSApplication.terminate(_:)),
                      keyEquivalent: "q")
         item.menu = menu
         installEditingMenu()
@@ -178,11 +178,11 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func installEditingMenu() {
         let main = NSMenu()
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = NSMenu(title: "Versailles")
-        let edit = NSMenu(title: appText("Editar", "Edit"))
-        edit.addItem(withTitle: appText("Recortar", "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: appText("Copiar", "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: appText("Colar", "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: appText("Selecionar tudo", "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let edit = NSMenu(title: appText("Editar", "Edit", chinese: "编辑"))
+        edit.addItem(withTitle: appText("Recortar", "Cut", chinese: "剪切"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: appText("Copiar", "Copy", chinese: "复制"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: appText("Colar", "Paste", chinese: "粘贴"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: appText("Selecionar tudo", "Select All", chinese: "全选"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         NSApp.mainMenu = main
     }
@@ -325,7 +325,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func updateIcon(_ state: AgentState) {
-        listen.title = app.running && state != .idle ? appText("Parar", "Stop") : appText("Ativar escuta", "Start Listening")
+        listen.title = app.running && state != .idle ? appText("Parar", "Stop", chinese: "停止") : appText("Ativar escuta", "Start Listening", chinese: "开始聆听")
         item.button?.image = MenuIcon.image(for: state)
         item.button?.toolTip = "Versailles · \(state.dobraTitle)"
         if state == .idle { app.settled() }
@@ -343,7 +343,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func start() {
         demo?.cancel()
-        activate.title = appText("Parar demonstração", "Stop Demo")
+        activate.title = appText("Parar demonstração", "Stop Demo", chinese: "停止演示")
         demo = Task {
             do {
                 try await playDemo()
@@ -364,7 +364,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         await overlay.hide()
         guard !Task.isCancelled else { return }
         updateIcon(.idle)
-        activate.title = appText("Ativar demonstração", "Start Demo")
+        activate.title = appText("Ativar demonstração", "Start Demo", chinese: "开始演示")
         if once {
             do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
             report()
@@ -416,7 +416,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         try Task.checkCancellation()
         updateIcon(.awaitingConfirmation)
         let request = ConfirmationRequest(
-            id: UUID(), summary: appText("Simular envio do e-mail?", "Simulate sending the email?"), risk: .medium,
+            id: UUID(), summary: appText("Simular envio do e-mail?", "Simulate sending the email?", chinese: "模拟发送邮件吗？"), risk: .medium,
             step: ActionStep(id: UUID(), action: .click(target: .point(target.center), button: .left, count: 1),
                              origin: .user), expiresAt: Date().addingTimeInterval(once ? 3 : 10))
         let inspection = Task {
@@ -428,13 +428,13 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         inspection.cancel()
         if once { print("Dobra confirmed=\(accepted) simulated=true") }
         if accepted {
-            try await show(.idle, detail: appText("Envio simulado", "Sending simulated"))
+            try await show(.idle, detail: appText("Envio simulado", "Sending simulated", chinese: "已模拟发送"))
             try await Task.sleep(for: .milliseconds(1200))
         } else {
-            try await show(.interrupted, detail: appText("Nenhum envio", "Nothing sent"))
+            try await show(.interrupted, detail: appText("Nenhum envio", "Nothing sent", chinese: "未发送"))
             try await Task.sleep(for: .milliseconds(1500))
         }
-        try await show(.error, detail: appText("Sem conexão · simulação", "No connection · simulation"))
+        try await show(.error, detail: appText("Sem conexão · simulação", "No connection · simulation", chinese: "无网络连接 · 模拟"))
         try await Task.sleep(for: .milliseconds(2200))
         report()
     }

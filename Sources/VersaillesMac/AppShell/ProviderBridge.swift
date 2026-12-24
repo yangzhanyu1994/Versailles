@@ -30,6 +30,7 @@ extension ShellModel {
         case .openCode: return configuration.entry(turningOn: .text, of: .openCode, model: name)
         case .quebraGalho: return try copy.addQuebraGalho(model: name)
         case .quebraGalhoAnthropic: return try copy.addQuebraGalhoAnthropic(model: name)
+        case .deepSeek: return try copy.addDeepSeek(model: name)
         case .openAI, .anthropic:
             guard let url = URL(string: address) else { throw VersaillesError.invalidInput("invalid base URL") }
             if kind == .openAI {

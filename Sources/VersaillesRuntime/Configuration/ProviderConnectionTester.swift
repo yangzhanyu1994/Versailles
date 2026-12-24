@@ -357,7 +357,7 @@ public struct ProviderConnectionTester: Sendable {
                     appText("A chave funciona, mas o plano Go chegou ao limite de uso.", "The key works, but the Go plan reached its usage limit.")
                 case .go: appText("A chave funciona. Esta conta tem o plano Go.", "The key works. This account has the Go plan.")
                 case .balance: appText("A chave funciona. Esta conta usa o saldo da API.", "The key works. This account uses the API balance.")
-                case nil: appText("A chave funciona.", "The key works.")
+                case nil: appText("A chave funciona.", "The key works.", chinese: "密钥可用。")
                 }
                 return (Self.report(
                     providerID: entry.id, isSuccess: true, message: message,
@@ -710,7 +710,7 @@ public struct ProviderConnectionTester: Sendable {
             if error is CancellationError || Task.isCancelled {
                 return .failure(Self.report(
                     providerID: entry.id, failure: .cancelled,
-                    message: appText("O teste foi cancelado.", "The test was canceled.")
+                    message: appText("O teste foi cancelado.", "The test was canceled.", chinese: "已取消测试。")
                 ))
             }
             return .failure(Self.report(
@@ -746,7 +746,7 @@ public struct ProviderConnectionTester: Sendable {
         } catch {
             guard !Task.isCancelled, let error = error as? ChatGPTSubscriptionError else {
                 return .failure(Self.report(
-                    providerID: entry.id, failure: .cancelled, message: appText("O teste foi cancelado.", "The test was canceled.")
+                    providerID: entry.id, failure: .cancelled, message: appText("O teste foi cancelado.", "The test was canceled.", chinese: "已取消测试。")
                 ))
             }
             return .failure(Self.report(
@@ -869,7 +869,7 @@ public struct ProviderConnectionTester: Sendable {
         if Task.isCancelled || error is CancellationError {
             return Self.report(
                 providerID: providerID, failure: .cancelled,
-                message: appText("O teste foi cancelado.", "The test was canceled."), checkedEndpoint: checkedEndpoint
+                message: appText("O teste foi cancelado.", "The test was canceled.", chinese: "已取消测试。"), checkedEndpoint: checkedEndpoint
             )
         }
         if let versaillesError = error as? VersaillesError {
@@ -890,7 +890,7 @@ public struct ProviderConnectionTester: Sendable {
             case .cancelled:
                 return Self.report(
                     providerID: providerID, failure: .cancelled,
-                    message: appText("O teste foi cancelado.", "The test was canceled."), checkedEndpoint: checkedEndpoint
+                    message: appText("O teste foi cancelado.", "The test was canceled.", chinese: "已取消测试。"), checkedEndpoint: checkedEndpoint
                 )
             case .decoding:
                 return Self.report(
@@ -909,7 +909,7 @@ public struct ProviderConnectionTester: Sendable {
             case .cancelled:
                 return Self.report(
                     providerID: providerID, failure: .cancelled,
-                    message: appText("O teste foi cancelado.", "The test was canceled."), checkedEndpoint: checkedEndpoint
+                    message: appText("O teste foi cancelado.", "The test was canceled.", chinese: "已取消测试。"), checkedEndpoint: checkedEndpoint
                 )
             default:
                 break

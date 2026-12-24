@@ -17,10 +17,10 @@ struct PermissionRows: View {
                     DobraIcon(systemName: granted ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 19)).foregroundStyle(granted ? Color.green : .secondary)
                         .contentTransition(reduced ? .opacity : .symbolEffect(.replace))
-                        .accessibilityLabel(granted ? appText("Concedida", "Granted") : appText("Pendente", "Pending"))
+                        .accessibilityLabel(granted ? appText("Concedida", "Granted", chinese: "已授权") : appText("Pendente", "Pending", chinese: "待授权"))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).font(.system(size: 14, weight: .semibold))
-                        Text((item.isRequired ? "" : appText("Opcional · ", "Optional · ")) + item.reason).font(.system(size: 12)).foregroundStyle(Color.setupSecondary)
+                        Text((item.isRequired ? "" : appText("Opcional · ", "Optional · ", chinese: "可选 · ")) + item.reason).font(.system(size: 12)).foregroundStyle(Color.setupSecondary)
                         if !granted && item.title != item.panelName {
                             Text(item.panelName).font(.caption).foregroundStyle(Color.setupAccent)
                         }
@@ -29,7 +29,7 @@ struct PermissionRows: View {
                     }.fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if granted {
-                        Text(appText("Concedida", "Granted")).foregroundStyle(Color.setupSecondary)
+                        Text(appText("Concedida", "Granted", chinese: "已授权")).foregroundStyle(Color.setupSecondary)
                             .transition(reduced ? .opacity : .scale.combined(with: .opacity))
                     } else {
                         HStack {
@@ -37,7 +37,7 @@ struct PermissionRows: View {
                                 Task { await model.openSettings(for: item.permission) }
                             }.buttonStyle(.plain).foregroundStyle(Color.setupAccent).accessibilityLabel(item.openSettingsLabel + " · " + item.title)
                             if item.status == .notDetermined || item.status == .unknown {
-                                Button(appText("Solicitar", "Request")) { model.perform { await model.request(item.permission) } }
+                                Button(appText("Solicitar", "Request", chinese: "请求授权")) { model.perform { await model.request(item.permission) } }
                                     .accessibilityLabel(appText("Solicitar ", "Request ") + item.title)
                             }
                         }.fixedSize()
@@ -55,7 +55,7 @@ struct PermissionRows: View {
                 Divider()
             }
         }
-        if !onboarding { Button(appText("Verificar novamente", "Check Again")) { Task { await model.refreshPermissions() } } }
+        if !onboarding { Button(appText("Verificar novamente", "Check Again", chinese: "重新检查")) { Task { await model.refreshPermissions() } } }
     }
 }
 
@@ -120,7 +120,7 @@ struct VoiceChoices: View {
         }
         Toggle(appText("Modo silencioso · desativar respostas faladas", "Silent mode · turn off spoken replies"),
                isOn: Binding(get: { model.silent }, set: model.mute))
-            .accessibilityLabel(appText("Modo silencioso", "Silent mode")).disabled(model.busy)
+            .accessibilityLabel(appText("Modo silencioso", "Silent mode", chinese: "静音模式")).disabled(model.busy)
         if !onboarding {
             LowerSoundRow(isOn: model.lowersSound, separatesVoice: model.separatesVoice, disabled: model.busy,
                           onChange: model.setLowersSound)
@@ -139,10 +139,10 @@ private struct MicrophonePreview: View {
     @State private var samples = [Double](repeating: 0, count: 48)
     @State private var failed = false
     // Read once: the level redraws this view many times a second.
-    private static let levelLabel = appText("Nível do microfone", "Microphone level")
-    private static let stopLabel = appText("Parar teste", "Stop Test")
-    private static let testLabel = appText("Testar microfone", "Test Microphone")
-    private static let deniedLabel = appText("Microfone sem permissão", "Microphone not allowed")
+    private static let levelLabel = appText("Nível do microfone", "Microphone level", chinese: "麦克风音量")
+    private static let stopLabel = appText("Parar teste", "Stop Test", chinese: "停止测试")
+    private static let testLabel = appText("Testar microfone", "Test Microphone", chinese: "测试麦克风")
+    private static let deniedLabel = appText("Microfone sem permissão", "Microphone not allowed", chinese: "未获准使用麦克风")
     private static let failedLabel = appText("Não foi possível testar o microfone.", "Couldn't test the microphone.")
 
     var body: some View {

@@ -152,7 +152,7 @@ public final class HeldAnswer {
         if released { await voice.finishUtterance() }
     }
 
-    static let speakNow = appText("Pode falar", "Go ahead")
+    static let speakNow = appText("Pode falar", "Go ahead", chinese: "继续执行")
 
     private func fail(_ error: any Error) {
         guard !isOver else { return }

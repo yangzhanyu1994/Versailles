@@ -22,7 +22,7 @@ struct ChatGPTSignInControl: View {
         VStack(alignment: .leading, spacing: 9) {
             switch model.phase {
             case .loading:
-                progress(appText("Verificando conta…", "Checking account…"))
+                progress(appText("Verificando conta…", "Checking account…", chinese: "正在检查账户…"))
             case let .signedOut(lastEmail):
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { signInButtons(hasAccount: lastEmail != nil) }
@@ -34,8 +34,8 @@ struct ChatGPTSignInControl: View {
                 HStack {
                     progress(appText("Continue no navegador…", "Continue in your browser…"))
                     Spacer(minLength: 4)
-                    Button(appText("Cancelar login", "Cancel Sign-In")) { model.cancel() }
-                        .accessibilityLabel(appText("Cancelar login do ChatGPT", "Cancel ChatGPT sign-in"))
+                    Button(appText("Cancelar login", "Cancel Sign-In", chinese: "取消登录")) { model.cancel() }
+                        .accessibilityLabel(appText("Cancelar login do ChatGPT", "Cancel ChatGPT sign-in", chinese: "取消登录 ChatGPT"))
                 }
             case let .connected(email):
                 HStack(spacing: 9) {
@@ -43,14 +43,14 @@ struct ChatGPTSignInControl: View {
                         .foregroundStyle(Color(dobra: scheme == .dark ? 0x63e4a4 : 0x087542))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(appText("Conectado", "Connected")).font(.headline)
+                        Text(appText("Conectado", "Connected", chinese: "已连接")).font(.headline)
                         if let email {
                             Text(verbatim: email).lineLimit(1).truncationMode(.middle)
                                 .help(email).privacySensitive()
                         }
                     }.accessibilityElement(children: .combine)
                     Spacer(minLength: 4)
-                    Button(appText("Sair", "Sign Out")) { model.signOut() }.accessibilityLabel(appText("Sair do ChatGPT", "Sign out of ChatGPT"))
+                    Button(appText("Sair", "Sign Out", chinese: "退出登录")) { model.signOut() }.accessibilityLabel(appText("Sair do ChatGPT", "Sign out of ChatGPT", chinese: "退出 ChatGPT 账户"))
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { usage }
@@ -82,11 +82,11 @@ struct ChatGPTSignInControl: View {
     }
 
     @ViewBuilder private func signInButtons(hasAccount: Bool) -> some View {
-        Button(model.message == nil ? appText("Entrar com ChatGPT", "Sign In with ChatGPT") : appText("Tente de novo", "Try Again")) {
+        Button(model.message == nil ? appText("Entrar com ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录") : appText("Tente de novo", "Try Again", chinese: "重试")) {
             model.signIn(newAccount: model.retryNewAccount)
         }.buttonStyle(SetupButtonStyle(prominent: true))
         if hasAccount {
-            Button(model.retryNewAccount ? appText("Usar conta anterior", "Use Previous Account") : appText("Usar outra conta", "Use Another Account")) {
+            Button(model.retryNewAccount ? appText("Usar conta anterior", "Use Previous Account", chinese: "使用上次的账户") : appText("Usar outra conta", "Use Another Account", chinese: "使用其他账户")) {
                 model.signIn(newAccount: !model.retryNewAccount)
             }
         }
@@ -96,7 +96,7 @@ struct ChatGPTSignInControl: View {
         if showPlanNotice {
             Text(planNotice).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
         }
-        Link(appText("Gerenciar uso", "Manage Usage"), destination: ChatGPTSubscriptionError.manageUsageURL).buttonStyle(.link)
+        Link(appText("Gerenciar uso", "Manage Usage", chinese: "管理用量"), destination: ChatGPTSubscriptionError.manageUsageURL).buttonStyle(.link)
     }
 
     private var announcement: String {
@@ -107,7 +107,7 @@ struct ChatGPTSignInControl: View {
         case .waiting: return appText("Continue o login do ChatGPT no navegador.", "Continue the ChatGPT sign-in in your browser.")
         case let .connected(email):
             return email.map { appText("ChatGPT conectado como \($0).", "ChatGPT connected as \($0).") }
-                ?? appText("ChatGPT conectado.", "ChatGPT connected.")
+                ?? appText("ChatGPT conectado.", "ChatGPT connected.", chinese: "已连接 ChatGPT。")
         }
     }
 }
@@ -473,7 +473,7 @@ final class LoopbackCallbackListener: @unchecked Sendable {
               // In a form-encoded query "+" is a space; an encoded plus arrives as %2B.
               let target = URLComponents(string: line[1].replacingOccurrences(of: "+", with: "%20")),
               target.path == path else {
-            Task { await respond(404, appText("Página não encontrada.", "Page not found."), on: connection) }
+            Task { await respond(404, appText("Página não encontrada.", "Page not found.", chinese: "找不到页面。"), on: connection) }
             return
         }
         received.yield(Request(callback: target.queryItems ?? [], connection: connection))

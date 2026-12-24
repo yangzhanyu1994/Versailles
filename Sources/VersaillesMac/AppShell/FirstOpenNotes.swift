@@ -12,7 +12,7 @@ struct BrowserHistorySetupRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle(appText("Usar o histórico do navegador", "Use browser history"), isOn: $useBrowserHistory)
+            Toggle(appText("Usar o histórico do navegador", "Use browser history", chinese: "使用浏览器历史记录"), isOn: $useBrowserHistory)
                 .toggleStyle(SetupSwitch()).font(.system(size: 13.5, weight: .semibold))
             Text(appText("Para abrir sites pelo nome. A leitura é só neste Mac e nada sai dele.",
                          "To open sites by name. It is read only on this Mac, and nothing leaves it."))

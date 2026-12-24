@@ -39,8 +39,8 @@ struct ParakeetCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if preparing {
-                    Text(appText("Preparando o modelo…", "Preparing the model…")).font(.callout)
-                        .onAppear { AccessibilityNotification.Announcement(appText("Preparando o modelo…", "Preparing the model…")).post() }
+                    Text(appText("Preparando o modelo…", "Preparing the model…", chinese: "正在准备模型…")).font(.callout)
+                        .onAppear { AccessibilityNotification.Announcement(appText("Preparando o modelo…", "Preparing the model…", chinese: "正在准备模型…")).post() }
                     firstLoad
                 } else {
                     detail
@@ -53,7 +53,7 @@ struct ParakeetCard: View {
             Spacer()
             if preparing {
                 MareProgress()
-                Button(appText("Cancelar", "Cancel"), action: cancel).accessibilityLabel(appText("Cancelar preparação do Parakeet", "Cancel Parakeet preparation"))
+                Button(appText("Cancelar", "Cancel", chinese: "取消"), action: cancel).accessibilityLabel(appText("Cancelar preparação do Parakeet", "Cancel Parakeet preparation"))
             } else {
                 // Clear of the badge, which is over it.
                 controls.fixedSize().padding(.top, badge == nil ? 0 : 17)
@@ -82,7 +82,7 @@ struct ParakeetCard: View {
     /// With two voices to explain, the wait shares the line: the page of the setup has no room for one more.
     private var ready: String {
         appleVoice ? appText("Pronto para usar · a primeira carga leva ~20 s", "Ready to use · the first load takes ~20 s")
-                   : appText("Pronto para usar", "Ready to use")
+                   : appText("Pronto para usar", "Ready to use", chinese: "可以使用")
     }
 
     private var memory: some View {
@@ -102,7 +102,7 @@ struct ParakeetCard: View {
     @ViewBuilder private var detail: some View {
         switch status {
         case .unavailable:
-            Text(appText("Verificando o modelo…", "Checking the model…")).font(.callout)
+            Text(appText("Verificando o modelo…", "Checking the model…", chinese: "正在检查模型…")).font(.callout)
         case .missing:
             if appleVoice {
                 Text(OnboardingStrings.bothVoicesCost(locale: locale)).font(.caption).foregroundStyle(Color.setupSecondary).fixedSize(horizontal: false, vertical: true)
@@ -118,7 +118,7 @@ struct ParakeetCard: View {
                 Text(appText("Preparando o download…", "Preparing the download…")).font(.callout)
             }
         case .ready:
-            Text(selected ? appText("Em uso neste Mac", "In use on this Mac") : ready).font(.callout).foregroundStyle(Color.setupSecondary)
+            Text(selected ? appText("Em uso neste Mac", "In use on this Mac", chinese: "正在这台 Mac 上使用") : ready).font(.callout).foregroundStyle(Color.setupSecondary)
             if !selected {
                 if appleVoice { memory } else { firstLoad }
             }
@@ -131,24 +131,24 @@ struct ParakeetCard: View {
     @ViewBuilder private var controls: some View {
         switch status {
         case .unavailable, .missing, .failed:
-            Button(appText("Baixar", "Download") + " (\(((size + 5_000_000) / 10_000_000) * 10) MB)", action: download)
+            Button(appText("Baixar", "Download", chinese: "下载") + " (\(((size + 5_000_000) / 10_000_000) * 10) MB)", action: download)
                 .disabled(status == .unavailable)
                 .help(appText("Baixar ou retomar o download do Parakeet Ultra", "Download Parakeet Ultra or resume the download"))
         case .downloading:
-            Button(appText("Cancelar", "Cancel"), action: cancel).accessibilityLabel(appText("Cancelar download do Parakeet", "Cancel Parakeet download"))
+            Button(appText("Cancelar", "Cancel", chinese: "取消"), action: cancel).accessibilityLabel(appText("Cancelar download do Parakeet", "Cancel Parakeet download"))
         case .ready:
             if !selected {
-                Button(appText("Usar", "Use"), action: use).accessibilityLabel(appText("Usar \(title)", "Use \(title)"))
+                Button(appText("Usar", "Use", chinese: "使用"), action: use).accessibilityLabel(appText("Usar \(title)", "Use \(title)"))
             }
             if settings {
-                Button(appText("Remover", "Remove")) { confirming = true }
+                Button(appText("Remover", "Remove", chinese: "移除")) { confirming = true }
                     .disabled(selected)
                     .popover(isPresented: $confirming) {
                         VStack(alignment: .leading, spacing: 14) {
                             Text(appText("Remover o modelo Parakeet deste Mac?", "Remove the Parakeet model from this Mac?")).font(.headline)
                             HStack {
-                                Button(appText("Cancelar", "Cancel")) { confirming = false }
-                                Button(appText("Remover modelo", "Remove Model")) { confirming = false; remove() }
+                                Button(appText("Cancelar", "Cancel", chinese: "取消")) { confirming = false }
+                                Button(appText("Remover modelo", "Remove Model", chinese: "移除模型")) { confirming = false; remove() }
                             }
                         }.buttonStyle(SetupButtonStyle()).padding()
                     }

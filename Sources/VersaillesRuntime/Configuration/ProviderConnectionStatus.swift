@@ -62,9 +62,9 @@ public struct ProviderConnectionStatus: Hashable, Sendable {
     /// Short badge text in the person's language.
     public var labelPtBR: String {
         switch state {
-        case .keySaved: return appText("Chave salva", "Key saved")
-        case .verified: return appText("Testado e funcionando", "Tested and working")
-        case .failed: return appText("Falhou no último teste", "Failed the last test")
+        case .keySaved: return appText("Chave salva", "Key saved", chinese: "已保存密钥")
+        case .verified: return appText("Testado e funcionando", "Tested and working", chinese: "测试通过")
+        case .failed: return appText("Falhou no último teste", "Failed the last test", chinese: "上次测试失败")
         }
     }
 
@@ -76,7 +76,7 @@ public struct ProviderConnectionStatus: Hashable, Sendable {
         case .verified:
             switch code {
             case "paid_call_ok": return appText("Funcionou numa chamada real.", "It worked in a real call.")
-            case "local_only": return appText("Roda no próprio Mac.", "Runs on your Mac.")
+            case "local_only": return appText("Roda no próprio Mac.", "Runs on your Mac.", chinese: "在你的 Mac 上运行。")
             default: return appText("A conexão respondeu.", "The connection responded.")
             }
         case .failed:
@@ -90,7 +90,7 @@ public struct ProviderConnectionStatus: Hashable, Sendable {
             case "unreachable": return appText("Não foi possível falar com o servidor.", "Couldn't reach the server.")
             case "endpoint_not_found": return appText("O endereço do provedor não foi encontrado.", "The provider's address wasn't found.")
             case "invalid_configuration": return appText("A configuração do provedor está inválida.", "The provider's settings are invalid.")
-            case "missing_secret": return appText("Falta a chave.", "The key is missing.")
+            case "missing_secret": return appText("Falta a chave.", "The key is missing.", chinese: "缺少密钥。")
             default: return appText("O teste não passou.", "The test didn't pass.")
             }
         }
@@ -104,10 +104,10 @@ public extension ProviderConnectionStatus {
     /// Other providers keep `labelPtBR`.
     func labelPtBR(for entry: ConfiguredProvider, account: ChatGPTAccountState) -> String {
         guard entry.type == .chatGPTSubscription else { return labelPtBR }
-        if case .signedOut = account { return appText("Entre com o ChatGPT", "Sign In with ChatGPT") }
+        if case .signedOut = account { return appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录") }
         guard state != .failed else { return labelPtBR }
         if case let .connected(email) = account {
-            return email.map { appText("Conectado como \($0)", "Connected as \($0)") } ?? appText("Conectado ao ChatGPT", "Connected to ChatGPT")
+            return email.map { appText("Conectado como \($0)", "Connected as \($0)") } ?? appText("Conectado ao ChatGPT", "Connected to ChatGPT", chinese: "已连接 ChatGPT")
         }
         return labelPtBR
     }

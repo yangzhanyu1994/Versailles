@@ -33,7 +33,7 @@ struct ActionStyleSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             section(
-                title: appText("Como escrever", "How to Type"),
+                title: appText("Como escrever", "How to Type", chinese: "输入方式"),
                 footnote: appText("Textos acima de 800 caracteres e apps que bloqueiam a inserção entram de uma vez pelo teclado.", "Text longer than 800 characters, and apps that block insertion, get the text all at once from the keyboard.")
             ) {
                 ForEach(TypingMode.allCases, id: \.self) { mode in
@@ -50,7 +50,7 @@ struct ActionStyleSettingsView: View {
             }
 
             section(
-                title: appText("Onde agir", "Where to Act"),
+                title: appText("Onde agir", "Where to Act", chinese: "操作位置"),
                 footnote: appText("Se a ação precisar de teclado ou mouse, o app vem para a frente. Mexer no mouse ou teclado pausa o Versailles.", "If an action needs the keyboard or mouse, the app comes to the front. Using the mouse or keyboard pauses Versailles.")
             ) {
                 ForEach(ActionVisibility.allCases, id: \.self) { visibility in
@@ -106,7 +106,7 @@ struct ActionStyleSettingsView: View {
                         Text(title)
                             .font(.system(size: 13.5, weight: .semibold))
                         if isDefault {
-                            Text(appText("Padrão", "Default"))
+                            Text(appText("Padrão", "Default", chinese: "默认"))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(Color.setupAccent)
                                 .padding(.horizontal, 6)
@@ -144,7 +144,7 @@ struct ActionStyleSettingsView: View {
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title)\(isDefault ? appText(" (padrão)", " (default)") : ""). \(summary)")
+        .accessibilityLabel("\(title)\(isDefault ? appText(" (padrão)", " (default)", chinese: "（默认）") : ""). \(summary)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -152,8 +152,8 @@ struct ActionStyleSettingsView: View {
 extension TypingMode {
     var settingsTitlePtBR: String {
         switch self {
-        case .fastTyping: appText("Digitar rápido", "Type Quickly")
-        case .paste: appText("Só colar", "Paste Only")
+        case .fastTyping: appText("Digitar rápido", "Type Quickly", chinese: "快速输入")
+        case .paste: appText("Só colar", "Paste Only", chinese: "仅粘贴")
         }
     }
 
@@ -175,8 +175,8 @@ extension TypingMode {
 extension ActionVisibility {
     var settingsTitlePtBR: String {
         switch self {
-        case .foreground: appText("Agir na frente da tela", "Act in the Foreground")
-        case .background: appText("Preferir segundo plano", "Prefer the Background")
+        case .foreground: appText("Agir na frente da tela", "Act in the Foreground", chinese: "在前台操作")
+        case .background: appText("Preferir segundo plano", "Prefer the Background", chinese: "优先在后台操作")
         }
     }
 

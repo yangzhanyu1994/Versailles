@@ -788,6 +788,8 @@ public enum ConfigurationValidator: Sendable {
         "xTitle",
         "localServer",
         "apiVersion",
+        "preset",
+        "deepSeekEffort",
         "includeStreamUsage",
         "voice",
         "responseFormat",
@@ -988,6 +990,11 @@ public enum ConfigurationValidator: Sendable {
             return issue
         }
 
+        if entry.options["preset"] != nil || entry.options["deepSeekEffort"] != nil {
+            guard entry.isDeepSeekPreset, entry.baseURL?.absoluteString == ProvidersConfiguration.deepSeekEndpoint else {
+                return "Invalid DeepSeek preset endpoint"
+            }
+        }
         for (optionKey, optionValue) in entry.options.sorted(by: { $0.key < $1.key }) {
             guard allowedOptionKeys.contains(optionKey) else {
                 return "\(path).options contains an unknown option key"
@@ -1049,6 +1056,10 @@ public enum ConfigurationValidator: Sendable {
                 return "\(path) violates closed apiVersion format"
             }
             return nil
+        case "preset":
+            return value == "deepseek" ? nil : "Invalid provider preset"
+        case "deepSeekEffort":
+            return ["none", "low", "high", "max"].contains(value) ? nil : "Invalid DeepSeek reasoning effort"
         case "includeStreamUsage":
             guard value == "true" || value == "false" else {
                 return "\(path) must be 'true' or 'false'"

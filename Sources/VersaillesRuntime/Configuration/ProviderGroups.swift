@@ -14,9 +14,9 @@ public enum ProviderFunctionGroup: String, CaseIterable, Hashable, Codable, Send
     /// Section title, in the system language.
     public var titlePtBR: String {
         switch self {
-        case .decision: return appText("Decisão", "Decision")
-        case .text: return appText("Texto", "Text")
-        case .voice: return appText("Voz", "Voice")
+        case .decision: return appText("Decisão", "Decision", chinese: "决策")
+        case .text: return appText("Texto", "Text", chinese: "文本")
+        case .voice: return appText("Voz", "Voice", chinese: "语音")
         }
     }
 
@@ -114,6 +114,23 @@ public struct ProviderGroupSection: Hashable, Sendable {
 }
 
 public extension ProvidersConfiguration {
+    static var deepSeekEndpoint: String { "https://api.deepseek.com" }
+
+    @discardableResult
+    mutating func addDeepSeek(model: String) throws -> ConfiguredProvider {
+        guard let url = URL(string: Self.deepSeekEndpoint) else {
+            throw VersaillesError.invalidInput("invalid DeepSeek endpoint")
+        }
+        var entry = try Self.makeCompatibleEntry(
+            type: .openAICompatible, displayName: "DeepSeek", baseURL: url,
+            model: model, secretRef: nil, in: self
+        )
+        entry.options["preset"] = "deepseek"
+        entry.refreshDeepSeekCapabilities()
+        entry.options["includeStreamUsage"] = "false"
+        return try add(entry)
+    }
+
     /// The three UI sections in display order. Inside each group, entries are ordered by
     /// descending internal `priority` (ties keep the current array order): index 0 is the
     /// primary provider and every later entry is a reserve used when the primary fails.
