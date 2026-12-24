@@ -147,7 +147,7 @@ public struct ProviderConnectionTester: Sendable {
 
     /// Title of the explicit paid Jev action, in the system language.
     public static func realCallActionTitlePtBR() -> String {
-        appText("Testar com chamada real (pode custar centavos)", "Test with a Real Call (May Cost a Few Cents)")
+        appText("Testar com chamada real (pode custar centavos)", "Test with a Real Call (May Cost a Few Cents)", chinese: "实际调用测试（可能产生少量费用）")
     }
 
     // MARK: - Default (free) test
@@ -160,11 +160,11 @@ public struct ProviderConnectionTester: Sendable {
         if let invalid = invalidConfigurationReport(for: entry, mayCostMoney: entry.needsPaidTest) {
             return invalid
         }
-        if entry.type == .doubaoASR {
+        if entry.type == .doubaoASR || entry.type == .doubaoTTS {
             return Self.report(providerID: entry.id, failure: .noFreeEndpoint,
                                message: appText("Teste por voz após salvar. Pode haver cobrança.",
                                                 "Test by voice after saving. Charges may apply.",
-                                                chinese: "保存后请用语音测试识别，可能产生费用。"), mayCostMoney: true)
+                                                chinese: "保存后请实际测试语音服务，可能产生费用。"), mayCostMoney: true)
         }
         if entry.sharedKeyService == .openCode {
             let (report, account) = await checkOpenCodeKey(entry)
@@ -173,7 +173,7 @@ public struct ProviderConnectionTester: Sendable {
         if entry.type == .apple {
             return Self.report(
                 providerID: entry.id, isSuccess: true,
-                message: appText("Este provedor roda no próprio Mac: não precisa de conexão nem de chave.", "This provider runs on your Mac, so it needs no connection and no key.")
+                message: appText("Este provedor roda no próprio Mac: não precisa de conexão nem de chave.", "This provider runs on your Mac, so it needs no connection and no key.", chinese: "此服务在 Mac 上运行，无需联网或提供密钥。")
             )
         }
         if entry.type == .claudeCodeSubscription {
@@ -183,7 +183,7 @@ public struct ProviderConnectionTester: Sendable {
             return Self.report(
                 providerID: entry.id,
                 failure: .noFreeEndpoint,
-                message: appText("Este provedor não tem teste gratuito: testar a chave exige uma chamada de decisão (paga). Nada foi enviado. Se quiser, use “\(Self.realCallActionTitlePtBR())”.", "This provider has no free test: testing the key takes a paid decision call. Nothing was sent. If you want, use “\(Self.realCallActionTitlePtBR())”."),
+                message: appText("Este provedor não tem teste gratuito: testar a chave exige uma chamada de decisão (paga). Nada foi enviado. Se quiser, use “\(Self.realCallActionTitlePtBR())”.", "This provider has no free test: testing the key takes a paid decision call. Nothing was sent. If you want, use “\(Self.realCallActionTitlePtBR())”.", chinese: "此服务没有免费测试接口。验证密钥需要发起付费决策请求，目前未发送任何内容。如需继续，请选择“\(Self.realCallActionTitlePtBR())”。"),
                 mayCostMoney: true
             )
         }
@@ -191,7 +191,7 @@ public struct ProviderConnectionTester: Sendable {
         guard let endpoint = modelsEndpoint(for: entry) else {
             return Self.report(
                 providerID: entry.id, failure: .invalidConfiguration,
-                message: appText("Endereço do provedor inválido. Confira o endereço digitado.", "Invalid provider address. Check the address you entered.")
+                message: appText("Endereço do provedor inválido. Confira o endereço digitado.", "Invalid provider address. Check the address you entered.", chinese: "服务商地址无效，请检查输入的地址。")
             )
         }
 
@@ -204,7 +204,7 @@ public struct ProviderConnectionTester: Sendable {
             case .success:
                 return Self.report(
                     providerID: entry.id, isSuccess: true,
-                    message: appText("Conexão funcionando. O servidor respondeu.", "Connection working. The server responded."),
+                    message: appText("Conexão funcionando. O servidor respondeu.", "Connection working. The server responded.", chinese: "连接成功，服务器已响应。"),
                     checkedEndpoint: endpoint.path
                 )
             case let .failure(report):
@@ -221,7 +221,7 @@ public struct ProviderConnectionTester: Sendable {
         guard entry.type == .jev else {
             return Self.report(
                 providerID: entry.id, failure: .invalidConfiguration,
-                message: appText("A chamada real de teste só existe para o Jev. Os demais provedores usam o teste normal, sem custo.", "The real test call is only for Jev. Other providers use the regular test, at no cost.")
+                message: appText("A chamada real de teste só existe para o Jev. Os demais provedores usam o teste normal, sem custo.", "The real test call is only for Jev. Other providers use the regular test, at no cost.", chinese: "实际调用测试仅适用于 Jev，其他服务商使用免费的常规测试。")
             )
         }
 
@@ -233,7 +233,7 @@ public struct ProviderConnectionTester: Sendable {
               let endpoint = Self.appendingPath(["systemone"], to: baseURL) else {
             return Self.report(
                 providerID: entry.id, failure: .invalidConfiguration,
-                message: appText("Endereço do provedor inválido. Confira o endereço digitado.", "Invalid provider address. Check the address you entered."),
+                message: appText("Endereço do provedor inválido. Confira o endereço digitado.", "Invalid provider address. Check the address you entered.", chinese: "服务商地址无效，请检查输入的地址。"),
                 mayCostMoney: true, performedPaidCall: false
             )
         }
@@ -251,8 +251,8 @@ public struct ProviderConnectionTester: Sendable {
                 return Self.report(
                     providerID: entry.id, isSuccess: true,
                     message: entry.sharedKeyService == nil
-                        ? appText("Conexão funcionando (foi feita uma chamada real mínima ao Jev).", "Connection working (one minimal real call was made to Jev).")
-                        : appText("A chave funciona (foi feita uma chamada real mínima de decisão).", "The key works (one minimal real decision call was made)."),
+                        ? appText("Conexão funcionando (foi feita uma chamada real mínima ao Jev).", "Connection working (one minimal real call was made to Jev).", chinese: "连接成功，已向 Jev 发起一次最小规模的实际调用。")
+                        : appText("A chave funciona (foi feita uma chamada real mínima de decisão).", "The key works (one minimal real decision call was made).", chinese: "密钥可用，已发起一次最小规模的实际决策调用。"),
                     httpStatus: recorder.lastResponse?.statusCode,
                     checkedEndpoint: endpoint.path,
                     mayCostMoney: true, performedPaidCall: true
@@ -360,9 +360,9 @@ public struct ProviderConnectionTester: Sendable {
                 let reached = account?.reachedLimit == true
                 let message = switch account?.plan {
                 case .go where reached:
-                    appText("A chave funciona, mas o plano Go chegou ao limite de uso.", "The key works, but the Go plan reached its usage limit.")
-                case .go: appText("A chave funciona. Esta conta tem o plano Go.", "The key works. This account has the Go plan.")
-                case .balance: appText("A chave funciona. Esta conta usa o saldo da API.", "The key works. This account uses the API balance.")
+                    appText("A chave funciona, mas o plano Go chegou ao limite de uso.", "The key works, but the Go plan reached its usage limit.", chinese: "密钥可用，但 Go 套餐已达使用上限。")
+                case .go: appText("A chave funciona. Esta conta tem o plano Go.", "The key works. This account has the Go plan.", chinese: "密钥可用，该账户已订阅 Go 套餐。")
+                case .balance: appText("A chave funciona. Esta conta usa o saldo da API.", "The key works. This account uses the API balance.", chinese: "密钥可用，该账户使用 API 余额。")
                 case nil: appText("A chave funciona.", "The key works.", chinese: "密钥可用。")
                 }
                 return (Self.report(
@@ -390,9 +390,9 @@ public struct ProviderConnectionTester: Sendable {
         if plan == .go, account.plan == .balance {
             result.isSuccess = false
             result.failure = .insufficientBalance
-            result.messagePtBR = appText("A chave funciona, mas esta conta não tem o plano Go. Escolha “Saldo da API”.", "The key works, but this account doesn't have the Go plan. Choose “API Balance”.")
+            result.messagePtBR = appText("A chave funciona, mas esta conta não tem o plano Go. Escolha “Saldo da API”.", "The key works, but this account doesn't have the Go plan. Choose “API Balance”.", chinese: "密钥可用，但此账户未订阅 Go 套餐。请选择“API 余额”。")
         } else if plan == .balance, account.plan == .go {
-            result.messagePtBR = appText("A chave funciona e tem o plano Go, mas este provedor usa o saldo da API. Para usar a assinatura, escolha “Plano Go”.", "The key works and has the Go plan, but this provider uses the API balance. To use the subscription, choose “Go Plan”.")
+            result.messagePtBR = appText("A chave funciona e tem o plano Go, mas este provedor usa o saldo da API. Para usar a assinatura, escolha “Plano Go”.", "The key works and has the Go plan, but this provider uses the API balance. To use the subscription, choose “Go Plan”.", chinese: "密钥可用，账户已订阅 Go 套餐，但当前服务使用 API 余额。要使用订阅，请选择“Go 套餐”。")
         } else if plan == .go, account.reachedLimit {
             result.isSuccess = false
             result.failure = .rateLimited
@@ -429,7 +429,7 @@ public struct ProviderConnectionTester: Sendable {
         guard useful.isEmpty else { return .loaded(useful) }
         return .unavailable(report(
             providerID: entry.id, failure: .decoding,
-            message: appText("A lista deste provedor não tem nenhum modelo que sirva aqui. Digite o nome do modelo.", "This provider's list has no models that work here. Enter the model name.")
+            message: appText("A lista deste provedor não tem nenhum modelo que sirva aqui. Digite o nome do modelo.", "This provider's list has no models that work here. Enter the model name.", chinese: "列表中没有适用于此功能的模型，请手动输入模型名称。")
         ))
     }
 
@@ -438,6 +438,7 @@ public struct ProviderConnectionTester: Sendable {
         if let invalid = invalidConfigurationReport(for: entry, mayCostMoney: entry.needsPaidTest) {
             return .unavailable(invalid)
         }
+        if entry.type == .doubaoTTS { return .loaded([ProviderModelInfo(id: DoubaoTTS.resource)]) }
         if entry.type == .doubaoASR {
             return .loaded(DoubaoASR.resources.map { ProviderModelInfo(id: $0) })
         }
@@ -451,21 +452,21 @@ public struct ProviderConnectionTester: Sendable {
         if entry.type == .jev, entry.sharedKeyService == nil {
             return .unavailable(Self.report(
                 providerID: entry.id, failure: .noFreeEndpoint,
-                message: appText("Este provedor não tem lista gratuita de modelos. Digite o nome do modelo.", "This provider has no free model list. Enter the model name."),
+                message: appText("Este provedor não tem lista gratuita de modelos. Digite o nome do modelo.", "This provider has no free model list. Enter the model name.", chinese: "此服务不提供免费的模型列表，请手动输入模型名称。"),
                 mayCostMoney: true
             ))
         }
         if entry.type == .geminiDecision {
             return .unavailable(Self.report(
                 providerID: entry.id, failure: .endpointNotFound,
-                message: appText("Este provedor não oferece lista automática de modelos. Digite o nome do modelo.", "This provider doesn't offer an automatic model list. Enter the model name.")
+                message: appText("Este provedor não oferece lista automática de modelos. Digite o nome do modelo.", "This provider doesn't offer an automatic model list. Enter the model name.", chinese: "此服务不支持自动获取模型列表，请手动输入模型名称。")
             ))
         }
 
         guard let endpoint = modelsEndpoint(for: entry) else {
             return .unavailable(Self.report(
                 providerID: entry.id, failure: .invalidConfiguration,
-                message: appText("Endereço do provedor inválido. Confira o endereço digitado.", "Invalid provider address. Check the address you entered.")
+                message: appText("Endereço do provedor inválido. Confira o endereço digitado.", "Invalid provider address. Check the address you entered.", chinese: "服务商地址无效，请检查输入的地址。")
             ))
         }
 
@@ -552,7 +553,7 @@ public struct ProviderConnectionTester: Sendable {
             if entry.openCodePlan == .go { return .loaded([]) }
             return .unavailable(Self.report(
                 providerID: entry.id, failure: .decoding,
-                message: appText("O provedor respondeu, mas não listou nenhum modelo para esta chave. Digite o nome do modelo.", "The provider responded but listed no models for this key. Enter the model name."),
+                message: appText("O provedor respondeu, mas não listou nenhum modelo para esta chave. Digite o nome do modelo.", "The provider responded but listed no models for this key. Enter the model name.", chinese: "服务商已响应，但未列出此密钥可用的模型。请手动输入模型名称。"),
                 httpStatus: status,
                 checkedEndpoint: endpoint.path
             ))
@@ -606,12 +607,12 @@ public struct ProviderConnectionTester: Sendable {
 
     private static func unexpectedBodyMessage(for body: Data) -> String {
         guard let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else {
-            return appText("O endereço respondeu, mas não parece ser uma API de modelos (veio uma página ou texto). Confira o endereço do provedor ou digite o nome do modelo.", "The address responded, but it doesn't look like a model API (it returned a page or text). Check the provider address or enter the model name.")
+            return appText("O endereço respondeu, mas não parece ser uma API de modelos (veio uma página ou texto). Confira o endereço do provedor ou digite o nome do modelo.", "The address responded, but it doesn't look like a model API (it returned a page or text). Check the provider address or enter the model name.", chinese: "该地址返回了网页或纯文本。请检查 API 地址，或手动输入模型名称。")
         }
         if object["error"] != nil {
-            return appText("O provedor respondeu com um erro no lugar da lista de modelos. Digite o nome do modelo.", "The provider responded with an error instead of the model list. Enter the model name.")
+            return appText("O provedor respondeu com um erro no lugar da lista de modelos. Digite o nome do modelo.", "The provider responded with an error instead of the model list. Enter the model name.", chinese: "获取模型列表时服务商返回错误，请手动输入模型名称。")
         }
-        return appText("O servidor respondeu, mas a lista de modelos veio em formato inesperado. Digite o nome do modelo.", "The server responded, but the model list came in an unexpected format. Enter the model name.")
+        return appText("O servidor respondeu, mas a lista de modelos veio em formato inesperado. Digite o nome do modelo.", "The server responded, but the model list came in an unexpected format. Enter the model name.", chinese: "服务器返回的模型列表格式异常，请手动输入模型名称。")
     }
 
     // MARK: - Endpoint construction
@@ -622,7 +623,7 @@ public struct ProviderConnectionTester: Sendable {
         switch entry.type {
         case .openAICompatible, .chatGPTSubscription:
             return Self.appendingPath(["models"], to: baseURL)
-        case .doubaoASR: return nil
+        case .doubaoASR, .doubaoTTS: return nil
         case .openAISpeech:
             // Speech presets use a bare host base (`https://api.openai.com`),
             // so the version segment must be added here (deduplicated when the
@@ -702,7 +703,7 @@ public struct ProviderConnectionTester: Sendable {
             if requiresSecretWithoutRef(entry) {
                 return .failure(Self.report(
                     providerID: entry.id, failure: .missingSecret,
-                    message: appText("Falta adicionar a chave deste provedor.", "This provider's key hasn't been added yet.")
+                    message: appText("Falta adicionar a chave deste provedor.", "This provider's key hasn't been added yet.", chinese: "尚未添加此服务商的密钥。")
                 ))
             }
             return .success(nil)
@@ -714,7 +715,7 @@ public struct ProviderConnectionTester: Sendable {
             }
             return .failure(Self.report(
                 providerID: entry.id, failure: .missingSecret,
-                message: appText("Falta adicionar a chave deste provedor.", "This provider's key hasn't been added yet.")
+                message: appText("Falta adicionar a chave deste provedor.", "This provider's key hasn't been added yet.", chinese: "尚未添加此服务商的密钥。")
             ))
         } catch {
             if error is CancellationError || Task.isCancelled {
@@ -726,7 +727,7 @@ public struct ProviderConnectionTester: Sendable {
             return .failure(Self.report(
                 providerID: entry.id, failure: .secretStoreError,
                 message: SecretAccessProblem(error: error)?.messagePtBR
-                    ?? appText("Não foi possível ler a chave salva. Tente salvar a chave de novo.", "The saved key couldn't be read. Try saving the key again.")
+                    ?? appText("Não foi possível ler a chave salva. Tente salvar a chave de novo.", "The saved key couldn't be read. Try saving the key again.", chinese: "无法读取已保存的密钥，请尝试重新保存。")
             ))
         }
     }
@@ -780,7 +781,7 @@ public struct ProviderConnectionTester: Sendable {
         guard isInvalid else { return nil }
         return Self.report(
             providerID: entry.id, failure: .invalidConfiguration,
-            message: appText("Endereço do provedor inválido. Confira o endereço digitado. Nenhuma chamada foi enviada.", "Invalid provider address. Check the address you entered. No call was sent."),
+            message: appText("Endereço do provedor inválido. Confira o endereço digitado. Nenhuma chamada foi enviada.", "Invalid provider address. Check the address you entered. No call was sent.", chinese: "服务商地址无效，未发送请求。请检查地址。"),
             mayCostMoney: mayCostMoney
         )
     }
@@ -789,7 +790,7 @@ public struct ProviderConnectionTester: Sendable {
         switch entry.type {
         case .jev, .geminiDecision, .gemini, .anthropic, .chatGPTSubscription:
             return true
-        case .doubaoASR: return true
+        case .doubaoASR, .doubaoTTS: return true
         case .openAICompatible, .openAISpeech:
             return !entry.isLoopbackBaseURL
         case .apple, .claudeCodeSubscription:
@@ -848,27 +849,28 @@ public struct ProviderConnectionTester: Sendable {
         switch status {
         case 401, 403:
             failure = .rejectedKey
-            message = appText("A chave foi recusada (\(status)). Confira se ela está certa e ativa.", "The key was rejected (\(status)). Check that it's correct and active.")
+            message = appText("A chave foi recusada (\(status)). Confira se ela está certa e ativa.", "The key was rejected (\(status)). Check that it's correct and active.", chinese: "密钥被拒绝（\(status)），请检查密钥是否正确且仍有效。")
         case 402:
             failure = .insufficientBalance
-            message = appText("Sem saldo para esta chave (402). Adicione crédito no provedor e tente de novo.", "No balance for this key (402). Add credit with the provider and try again.")
+            message = appText("Sem saldo para esta chave (402). Adicione crédito no provedor e tente de novo.", "No balance for this key (402). Add credit with the provider and try again.", chinese: "此密钥余额不足（402），请向服务商充值后重试。")
         case 404, 405:
             failure = .endpointNotFound
-            message = appText("O servidor não encontrou este endereço (\(status)). Confira o endereço do provedor.", "The server couldn't find this address (\(status)). Check the provider address.")
+            message = appText("O servidor não encontrou este endereço (\(status)). Confira o endereço do provedor.", "The server couldn't find this address (\(status)). Check the provider address.", chinese: "服务器找不到该地址（\(status)），请检查服务商地址。")
         case 429:
             failure = .rateLimited
-            message = appText("O provedor pediu para esperar (429). Tente de novo em instantes.", "The provider asked to wait (429). Try again in a moment.")
+            message = appText("O provedor pediu para esperar (429). Tente de novo em instantes.", "The provider asked to wait (429). Try again in a moment.", chinese: "请求过于频繁（429），请稍后重试。")
         case 408, 500...599:
             failure = .serverError
-            message = appText("O servidor do provedor falhou (\(status)). Tente de novo em instantes.", "The provider's server failed (\(status)). Try again in a moment.")
+            message = appText("O servidor do provedor falhou (\(status)). Tente de novo em instantes.", "The provider's server failed (\(status)). Try again in a moment.", chinese: "服务商的服务器出错（\(status)），请稍后重试。")
         case 400...499:
             // Not transient: the provider refused this exact request, so retrying cannot help.
             failure = .requestRejected
             let reason = Self.serverReason(from: response.body, secret: secret)
-            message = appText("O provedor recusou o pedido de teste (\(status))", "The provider rejected the test request (\(status))") + (reason.map { ": \($0)" } ?? ".")
+            message = appText("O provedor recusou o pedido de teste (\(status))", "The provider rejected the test request (\(status))", chinese: "服务商拒绝了测试请求（\(status)）")
+                + (reason.map { appText(": ", ": ", chinese: "：") + $0 } ?? appText(".", ".", chinese: "。"))
         default:
             failure = .serverError
-            message = appText("O servidor respondeu de um jeito inesperado (\(status)). Tente de novo em instantes.", "The server responded in an unexpected way (\(status)). Try again in a moment.")
+            message = appText("O servidor respondeu de um jeito inesperado (\(status)). Tente de novo em instantes.", "The server responded in an unexpected way (\(status)). Try again in a moment.", chinese: "服务器响应异常（\(status)），请稍后重试。")
         }
         return .failure(Self.report(
             providerID: providerID, failure: failure,
@@ -895,7 +897,7 @@ public struct ProviderConnectionTester: Sendable {
                 if case let .failure(report) = mapped { return report }
                 return Self.report(
                     providerID: providerID, failure: .serverError,
-                    message: appText("O servidor do provedor falhou (\(status)). Tente de novo em instantes.", "The provider's server failed (\(status)). Try again in a moment."),
+                    message: appText("O servidor do provedor falhou (\(status)). Tente de novo em instantes.", "The provider's server failed (\(status)). Try again in a moment.", chinese: "服务商的服务器出错（\(status)），请稍后重试。"),
                     httpStatus: status, checkedEndpoint: checkedEndpoint
                 )
             case .cancelled:
@@ -906,7 +908,7 @@ public struct ProviderConnectionTester: Sendable {
             case .decoding:
                 return Self.report(
                     providerID: providerID, failure: .decoding,
-                    message: appText("O provedor respondeu, mas num formato que o Versailles não entende. Confira o modelo e o endereço.", "The provider responded, but in a format Versailles doesn't understand. Check the model and the address."),
+                    message: appText("O provedor respondeu, mas num formato que o Versailles não entende. Confira o modelo e o endereço.", "The provider responded, but in a format Versailles doesn't understand. Check the model and the address.", chinese: "无法解析服务商的响应，请检查模型和地址。"),
                     checkedEndpoint: checkedEndpoint
                 )
             default:
@@ -929,7 +931,7 @@ public struct ProviderConnectionTester: Sendable {
         // Fixed text only: transport error details can embed URLs, so never echo them.
         return Self.report(
             providerID: providerID, failure: .unreachable,
-            message: appText("Não conseguiu falar com o servidor. Confira o endereço do provedor e sua internet.", "Couldn't reach the server. Check the provider address and your internet connection."),
+            message: appText("Não conseguiu falar com o servidor. Confira o endereço do provedor e sua internet.", "Couldn't reach the server. Check the provider address and your internet connection.", chinese: "无法连接服务器，请检查服务商地址和网络连接。"),
             checkedEndpoint: checkedEndpoint
         )
     }
@@ -937,7 +939,7 @@ public struct ProviderConnectionTester: Sendable {
     private func timeoutReport(providerID: ProviderID, checkedEndpoint: String) -> ProviderConnectionReport {
         Self.report(
             providerID: providerID, failure: .timeout,
-            message: appText("O servidor demorou demais para responder. Tente de novo em instantes.", "The server took too long to respond. Try again in a moment."),
+            message: appText("O servidor demorou demais para responder. Tente de novo em instantes.", "The server took too long to respond. Try again in a moment.", chinese: "服务器响应超时，请稍后重试。"),
             checkedEndpoint: checkedEndpoint
         )
     }

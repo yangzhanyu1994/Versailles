@@ -240,6 +240,8 @@ Voz:
 - `NameSoundScoring` (`VersaillesRuntime`) diz quanto o começo de uma frase soa como o nome, de 0 a 1: `load()`, `unload()` e `score(_:)`, com 24.000 amostras a 16 kHz e a fala começando na amostra 2.400. No Mac é o `SoundOfTheName`. As regras estão em `NameInTheSound`: a nota só diz que o nome foi dito, e quem decide que é chamada é o pedido. Uma chamada assim vem com `WakeActivation.isByTheSound`, sem `phrase`, e vale como fala de qualquer pessoa perto do microfone (`RequestSpeaker.anyone`).
 - `SessionCoordinator.isAsking` (`VersaillesRuntime`) diz se o que for dito agora responde a algo: uma confirmação na tela ou a pergunta do modelo que encerrou o turno anterior, enquanto ela vale. `InvocationTurnCoordinating.isAsking` (`VersaillesMac`) repassa isso; o padrão é `false`.
 - O protocolo `TextToSpeechProvider: Provider` tem `func synthesize(_ text: String, voice: String?, locale: String) -> AsyncThrowingStream<AudioChunk, Error>`.
+- `IncrementalSpeechProvider: TextToSpeechProvider` aceita também `func synthesize(_ pieces: AsyncThrowingStream<String, Error>, voice: String?) -> AsyncThrowingStream<AudioChunk, Error>`. Cada trecho contém apenas texto novo. O fim da entrada encerra o envio e ainda permite receber o áudio restante. Cancelar a reprodução encerra a sessão. O adaptador Doubao usa PCM16 mono a 24 kHz e uma conexão WebSocket por resposta.
+- `GrowingReply` envia frases completas do texto já filtrado, sem repetir o prefixo. Se a resposta mudar de prefixo, interrompe a leitura. Respostas sobre a tela e resultados de ações aguardam o texto final.
 
 Configuração e registro:
 - `ProviderConfig`, `Codable`, com:

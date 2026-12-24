@@ -1938,3 +1938,40 @@ struct VoicePipelineTests {
         await pipeline.stop()
     }
 }
+
+private struct GrowingReplyFixture: IncrementalSpeechProvider {
+    let id = ProviderID(rawValue: "fixture")
+    let kind = ProviderKind.textToSpeech
+    let displayName = "Fixture"
+    let capabilities: Set<Capability> = [.textToSpeech, .streamingOutput]
+
+    func synthesize(_ text: String, voice: String?, locale: String) -> AsyncThrowingStream<AudioChunk, Error> {
+        AsyncThrowingStream { $0.finish(throwing: VersaillesError.unsupported("Expected incremental input")) }
+    }
+
+    func synthesize(_ pieces: AsyncThrowingStream<String, Error>, voice: String?) -> AsyncThrowingStream<AudioChunk, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    for try await _ in pieces {
+                        continuation.yield(pcmChunk(amplitude: 0, hostTimeNanos: 0))
+                    }
+                    continuation.finish()
+                } catch { continuation.finish(throwing: error) }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}
+
+@Test func growingReplyReusesPlayback() async throws {
+    let output = FakeAudioOutput()
+    let pipeline = VoicePipeline(dependencies: .init(audioInput: FakeAudioInput(chunks: []),
+        speechToText: FakeSpeechToText(script: []), textToSpeech: GrowingReplyFixture(), audioOutput: output))
+    let started = await pipeline.startReply("示例一。")
+    var reply = try #require(started)
+    reply.extend("示例一。示例二。")
+    reply.extend("示例一。示例二。")
+    await reply.finish()
+    #expect(output.playedChunks().count == 2)
+}

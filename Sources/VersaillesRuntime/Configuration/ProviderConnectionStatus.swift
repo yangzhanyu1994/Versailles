@@ -72,26 +72,26 @@ public struct ProviderConnectionStatus: Hashable, Sendable {
     public var detailPtBR: String? {
         switch state {
         case .keySaved:
-            return appText("A chave está guardada, mas ainda não foi testada.", "The key is saved but hasn't been tested yet.")
+            return appText("A chave está guardada, mas ainda não foi testada.", "The key is saved but hasn't been tested yet.", chinese: "密钥已保存，尚未测试。")
         case .verified:
             switch code {
-            case "paid_call_ok": return appText("Funcionou numa chamada real.", "It worked in a real call.")
+            case "paid_call_ok": return appText("Funcionou numa chamada real.", "It worked in a real call.", chinese: "实际调用成功。")
             case "local_only": return appText("Roda no próprio Mac.", "Runs on your Mac.", chinese: "在你的 Mac 上运行。")
-            default: return appText("A conexão respondeu.", "The connection responded.")
+            default: return appText("A conexão respondeu.", "The connection responded.", chinese: "连接已响应。")
             }
         case .failed:
             switch code {
-            case "rejected_key": return appText("O provedor recusou a chave.", "The provider rejected the key.")
-            case "insufficient_balance": return appText("Sem saldo no provedor.", "No balance with the provider.")
-            case "request_rejected": return appText("O provedor recusou o pedido de teste.", "The provider rejected the test request.")
-            case "rate_limited": return appText("O provedor pediu para esperar. Tente de novo.", "The provider asked to wait. Try again.")
-            case "server_error": return appText("O servidor do provedor falhou. Tente de novo.", "The provider's server failed. Try again.")
-            case "timeout": return appText("O provedor demorou demais para responder.", "The provider took too long to respond.")
-            case "unreachable": return appText("Não foi possível falar com o servidor.", "Couldn't reach the server.")
-            case "endpoint_not_found": return appText("O endereço do provedor não foi encontrado.", "The provider's address wasn't found.")
-            case "invalid_configuration": return appText("A configuração do provedor está inválida.", "The provider's settings are invalid.")
+            case "rejected_key": return appText("O provedor recusou a chave.", "The provider rejected the key.", chinese: "服务商拒绝了密钥。")
+            case "insufficient_balance": return appText("Sem saldo no provedor.", "No balance with the provider.", chinese: "服务商账户余额不足。")
+            case "request_rejected": return appText("O provedor recusou o pedido de teste.", "The provider rejected the test request.", chinese: "服务商拒绝了测试请求。")
+            case "rate_limited": return appText("O provedor pediu para esperar. Tente de novo.", "The provider asked to wait. Try again.", chinese: "请求过于频繁，请稍后重试。")
+            case "server_error": return appText("O servidor do provedor falhou. Tente de novo.", "The provider's server failed. Try again.", chinese: "服务商的服务器出错，请重试。")
+            case "timeout": return appText("O provedor demorou demais para responder.", "The provider took too long to respond.", chinese: "服务商响应超时。")
+            case "unreachable": return appText("Não foi possível falar com o servidor.", "Couldn't reach the server.", chinese: "无法连接服务器。")
+            case "endpoint_not_found": return appText("O endereço do provedor não foi encontrado.", "The provider's address wasn't found.", chinese: "找不到服务商地址。")
+            case "invalid_configuration": return appText("A configuração do provedor está inválida.", "The provider's settings are invalid.", chinese: "服务商配置无效。")
             case "missing_secret": return appText("Falta a chave.", "The key is missing.", chinese: "缺少密钥。")
-            default: return appText("O teste não passou.", "The test didn't pass.")
+            default: return appText("O teste não passou.", "The test didn't pass.", chinese: "测试未通过。")
             }
         }
     }
@@ -107,7 +107,7 @@ public extension ProviderConnectionStatus {
         if case .signedOut = account { return appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录") }
         guard state != .failed else { return labelPtBR }
         if case let .connected(email) = account {
-            return email.map { appText("Conectado como \($0)", "Connected as \($0)") } ?? appText("Conectado ao ChatGPT", "Connected to ChatGPT", chinese: "已连接 ChatGPT")
+            return email.map { appText("Conectado como \($0)", "Connected as \($0)", chinese: "已登录 \($0)") } ?? appText("Conectado ao ChatGPT", "Connected to ChatGPT", chinese: "已连接 ChatGPT")
         }
         return labelPtBR
     }
@@ -116,11 +116,11 @@ public extension ProviderConnectionStatus {
     func detailPtBR(for entry: ConfiguredProvider) -> String? {
         guard entry.type == .chatGPTSubscription else { return detailPtBR }
         switch (state, code) {
-        case (.keySaved, _): return appText("Login feito, mas a conexão ainda não foi testada.", "You're signed in, but the connection hasn't been tested yet.")
+        case (.keySaved, _): return appText("Login feito, mas a conexão ainda não foi testada.", "You're signed in, but the connection hasn't been tested yet.", chinese: "已登录，尚未测试连接。")
         case (.failed, "rejected_key"): return ChatGPTSubscriptionError.signInRequired.messagePtBR
         case (.failed, "missing_secret"): return ChatGPTSubscriptionSupport.signInMessagePtBR
         case (.failed, "request_rejected"):
-            return appText("O ChatGPT recusou o pedido. Confira o modelo, o seu plano e a região.", "ChatGPT rejected the request. Check the model, your plan, and your region.")
+            return appText("O ChatGPT recusou o pedido. Confira o modelo, o seu plano e a região.", "ChatGPT rejected the request. Check the model, your plan, and your region.", chinese: "ChatGPT 拒绝了请求，请检查模型、套餐和所在地区。")
         case (.failed, "rate_limited"): return ChatGPTSubscriptionError.usageLimitReached.messagePtBR
         default: return detailPtBR
         }

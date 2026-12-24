@@ -255,7 +255,7 @@ public struct ProviderFactory: Sendable {
                 return true
             }
             return !entry.isLoopbackBaseURL
-        case .doubaoASR, .jev, .geminiDecision, .gemini, .anthropic, .chatGPTSubscription:
+        case .doubaoTTS, .doubaoASR, .jev, .geminiDecision, .gemini, .anthropic, .chatGPTSubscription:
             return true
         }
     }
@@ -394,6 +394,12 @@ public struct ProviderFactory: Sendable {
                 isRiskAccepted: { consent.isAccepted },
                 pool: claudeCodePool
             )
+
+        case .doubaoTTS:
+            guard let secret, let speaker = entry.options["voice"] else {
+                throw VersaillesError.invalidInput("Missing Doubao TTS configuration")
+            }
+            return DoubaoTTS(id: entry.id, displayName: displayName, speaker: speaker, key: secret)
 
         case .doubaoASR:
             guard let secret else { throw VersaillesError.invalidInput("Missing Doubao API key") }

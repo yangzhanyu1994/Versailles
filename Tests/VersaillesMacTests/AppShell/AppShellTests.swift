@@ -1785,7 +1785,7 @@ struct AppShellTests {
         #expect(model.connectionStatuses == (await model.flow.connectionStatuses(in: model.configuration)))
         #expect(model.connectionStatuses[text.id]?.state == .verified)
         #expect(model.connectionStatuses[jev.id]?.state == .failed)
-        #expect(model.connectionError(for: jev.id) == appText("O provedor recusou o pedido de teste.", "The provider rejected the test request."))
+        #expect(model.connectionError(for: jev.id) == appText("O provedor recusou o pedido de teste.", "The provider rejected the test request.", chinese: "服务商拒绝了测试请求。"))
         #expect(fixture.transport.recordedRequests().count == 2)
 
         try await model.save(text.withModel("another-model"))
@@ -1821,7 +1821,7 @@ struct AppShellTests {
         await model.checkJevWithRealCall(entry)
         await model.checkProvider(entry)
         #expect(model.connectionStatuses[entry.id]?.state == .verified)
-        #expect(model.connectionStatuses[entry.id]?.detailPtBR == appText("Funcionou numa chamada real.", "It worked in a real call."))
+        #expect(model.connectionStatuses[entry.id]?.detailPtBR == appText("Funcionou numa chamada real.", "It worked in a real call.", chinese: "实际调用成功。"))
         #expect(model.connectionError(for: entry.id) == nil)
         #expect(fixture.transport.recordedRequests().count == 2)
     }
@@ -1840,14 +1840,14 @@ struct AppShellTests {
         try await fixture.connectChatGPT()
         await model.load()
         #expect(model.chatGPT === account)
-        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com"))
+        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com", chinese: "已登录 ana@example.com"))
         #expect(account.takePlanNotice())
         #expect(!account.takePlanNotice())
         let endpoint = try #require(entry.baseURL?.appendingPathComponent("models"))
         fixture.transport.addResponse(.init(statusCode: 200, body: Data(#"{"models":[]}"#.utf8)), for: endpoint)
         await model.checkProvider(entry)
         #expect(model.connectionStatuses[entry.id]?.state == .verified)
-        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com"))
+        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com", chinese: "已登录 ana@example.com"))
         fixture.transport.addResponse(.init(statusCode: 200, body: Data()), for: ChatGPTEndpoints().revoke)
         account.signOut()
         await account.settle()
@@ -1882,7 +1882,7 @@ struct AppShellTests {
         await model.checkProvider(entry)
         let badge = ProviderBadge(model: model, entry: entry)
         #expect(model.connectionStatuses[entry.id]?.state == .verified)
-        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com"))
+        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com", chinese: "已登录 ana@example.com"))
 
         // Simulate a 401 coming from a generator (not from checkProvider): tokens stay in Keychain
         // marked rejected, so the last persisted status is still `.verified`.
@@ -1897,7 +1897,7 @@ struct AppShellTests {
         // Simulate `invalid_grant` removing the session while status is still `.verified`.
         try await fixture.connectChatGPT()
         await model.refreshConnectionStatuses()
-        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com"))
+        #expect(badge.label == appText("Conectado como ana@example.com", "Connected as ana@example.com", chinese: "已登录 ana@example.com"))
         try await fixture.secrets.removeSecret(for: ChatGPTSecretStoreAdapter.ref(for: .session))
         await model.refreshConnectionStatuses()
         #expect(!model.chatGPT.isConnected)

@@ -28,13 +28,13 @@ public enum ConfirmationMatcher: Sendable {
     /// would press. Nobody says it by chance, as they do "sim" and "pode", and the recognizer does not make it up.
     private static let buttonPhrases: Set<String> = [
         "confirmar", "confirma", "confirmo", "pode confirmar", "sim confirmar", "sim confirma", "sim confirmo",
-        "confirm", "yes confirm",
+        "confirm", "yes confirm", "确认",
     ]
 
     private static let genericRejectionPhrases: Set<String> = [
         "nao", "nao pode", "cancela", "cancelar", "cancele", "recuso", "recusar",
         "para", "pare", "parar", "interrompe", "interrompa", "no", "do not", "don t",
-        "cancel", "stop", "reject", "rejected",
+        "cancel", "stop", "reject", "rejected", "取消", "不要", "不确认", "别发了", "停止", "取消操作",
     ]
 
     public static func classify(
@@ -131,6 +131,12 @@ public enum ConfirmationMatcher: Sendable {
     }
 
     private static func normalize(_ text: String) -> String {
+        // Punctuation stripping must not turn a Chinese question or quotation into consent.
+        if text.contains("确认") {
+            let exact = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if ["确认", "确认。", "确认！", "确认!", "确认."].contains(exact) { return "确认" }
+            if exact != "不确认" { return "" }
+        }
         let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "pt_BR"))
         let cleaned = folded.unicodeScalars.map { scalar -> Character in
             if CharacterSet.alphanumerics.contains(scalar) {

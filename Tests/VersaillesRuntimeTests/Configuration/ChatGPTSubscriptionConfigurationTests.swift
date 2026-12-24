@@ -160,7 +160,7 @@ struct ChatGPTSubscriptionConfigurationTests {
         func status(_ state: ProviderConnectionStatus.State, _ code: String? = nil) -> ProviderConnectionStatus {
             ProviderConnectionStatus(providerID: entry.id, state: state, code: code)
         }
-        #expect(status(.keySaved).labelPtBR(for: entry, account: .connected(email: "ana@example.com")) == appText("Conectado como ana@example.com", "Connected as ana@example.com"))
+        #expect(status(.keySaved).labelPtBR(for: entry, account: .connected(email: "ana@example.com")) == appText("Conectado como ana@example.com", "Connected as ana@example.com", chinese: "已登录 ana@example.com"))
         #expect(status(.verified).labelPtBR(for: entry, account: .connected(email: nil)) == appText("Conectado ao ChatGPT", "Connected to ChatGPT", chinese: "已连接 ChatGPT"))
         // After a 401 or invalid_grant, the badge must never claim "Conectado", even if the last test was verified.
         #expect(status(.keySaved).labelPtBR(for: entry, account: .signedOut(lastEmail: "ana@example.com")) == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
@@ -168,7 +168,7 @@ struct ChatGPTSubscriptionConfigurationTests {
         #expect(status(.failed, "rejected_key").labelPtBR(for: entry, account: .signedOut(lastEmail: nil)) == appText("Entre com o ChatGPT", "Sign In with ChatGPT", chinese: "使用 ChatGPT 登录"))
         #expect(status(.failed, "rate_limited").labelPtBR(for: entry, account: .connected(email: "ana@example.com")) == appText("Falhou no último teste", "Failed the last test", chinese: "上次测试失败"))
         #expect(status(.failed, "rejected_key").detailPtBR(for: entry) == appText("Entre de novo com o ChatGPT.", "Sign in with ChatGPT again."))
-        #expect(status(.failed, "request_rejected").detailPtBR(for: entry) == appText("O ChatGPT recusou o pedido. Confira o modelo, o seu plano e a região.", "ChatGPT rejected the request. Check the model, your plan, and your region."))
+        #expect(status(.failed, "request_rejected").detailPtBR(for: entry) == appText("O ChatGPT recusou o pedido. Confira o modelo, o seu plano e a região.", "ChatGPT rejected the request. Check the model, your plan, and your region.", chinese: "ChatGPT 拒绝了请求，请检查模型、套餐和所在地区。"))
         #expect(status(.failed, "missing_secret").detailPtBR(for: entry) == appText("Entre com o ChatGPT para usar este provedor.", "Sign in with ChatGPT to use this provider."))
         // Every other provider keeps the existing texts.
         #expect(status(.keySaved).labelPtBR(for: .openAI(), account: .signedOut(lastEmail: nil)) == appText("Chave salva", "Key saved", chinese: "已保存密钥"))

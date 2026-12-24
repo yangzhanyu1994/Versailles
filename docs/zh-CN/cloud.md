@@ -20,6 +20,16 @@
 |2.0|volc.seedasr.sauc.duration|volc.seedasr.sauc.concurrent|
 |1.0|volc.bigasr.sauc.duration|volc.bigasr.sauc.concurrent|
 
-当前支持新版单密钥、16 kHz 单声道 PCM16 和双向流式识别。旧版双凭据、语音合成和端到端实时对话仍待接入。识别失败时检查资源 ID、密钥和网络连接。请勿在反馈中提交密钥、原始音频或识别内容。
+当前支持新版单密钥、16 kHz 单声道 PCM16 和双向流式识别。旧版双凭据和端到端实时对话仍待接入。识别失败时检查资源 ID、密钥和网络连接。请勿在反馈中提交密钥、原始音频或识别内容。
 
 协议见 [火山引擎流式识别文档](https://docs.volcengine.com/docs/doubao-voice/large-model-streaming-automatic-speech-recognition-api-1?lang=zh)。
+
+## 豆包流式语音合成
+
+在“服务商”里添加“豆包 · 流式语音合成”，填写新版语音控制台的 API 密钥。合成和识别使用各自的密钥记录，需要分别配置。合成资源为 `seed-tts-2.0`，预填音色 ID 为 `zh_female_vv_uranus_bigtts`，可改为账号已开通的其他 2.0 音色。
+
+合成默认停用。启用并关闭静音模式后，选中该服务的语音会话会将朗读内容发送到豆包，包括操作提示和确认问题。服务可能收费。若已有其他合成服务，请先检查语音服务的启用状态和顺序。不要在涉及隐私的窗口中试用。
+
+普通问答只有在首轮、未带屏幕文字、未执行操作、模型标记为非读屏回答且已形成完整句子时，才会尝试提前朗读。其他回答等定稿再朗读。停止播放会取消当前合成任务。不要把“流式语音识别 + 文本模型 + 流式语音合成”当作豆包端到端实时对话服务。
+
+离线模拟覆盖分片输入、首段音频、错误会话、截断帧与取消。真实音色权限、发音效果、首音延迟和外放打断仍需实测。协议见[火山引擎双向流式合成文档](https://docs.volcengine.com/docs/doubao-voice/bidirectional-streaming-text-to-speech-websocket?lang=zh)。

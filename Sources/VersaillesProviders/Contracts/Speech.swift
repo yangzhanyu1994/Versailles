@@ -47,3 +47,8 @@ public protocol TextToSpeechProvider: Provider {
     /// Streams synthesized audio chunks for text, optionally selecting a voice.
     func synthesize(_ text: String, voice: String?, locale: String) -> AsyncThrowingStream<AudioChunk, Error>
 }
+
+/// An utterance whose text can grow while earlier audio is already playing.
+public protocol IncrementalSpeechProvider: TextToSpeechProvider {
+    func synthesize(_ pieces: AsyncThrowingStream<String, Error>, voice: String?) -> AsyncThrowingStream<AudioChunk, Error>
+}

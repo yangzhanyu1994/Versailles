@@ -990,6 +990,14 @@ public enum ConfigurationValidator: Sendable {
             return issue
         }
 
+        if entry.type == .doubaoTTS {
+            let preset = ConfiguredProvider.doubaoTTS()
+            guard entry.id == preset.id, entry.secretRef == preset.secretRef, entry.baseURL == nil,
+                  entry.capabilities == preset.capabilities, entry.model == DoubaoTTS.resource,
+                  entry.options["voice"]?.isEmpty == false else {
+                return "Invalid Doubao TTS configuration"
+            }
+        }
         if entry.type == .doubaoASR {
             let preset = ConfiguredProvider.doubaoASR()
             guard entry.id == preset.id, entry.secretRef == preset.secretRef, entry.baseURL == nil,

@@ -43,8 +43,10 @@ enum AnswerText {
     }
 
     private static func settled(_ text: String) -> String {
-        guard let space = text.lastIndex(of: " ") else { return "" }
-        let whole = text[..<space]
+        // Chinese sentences have no separating whitespace. Keep incomplete numbers
+        // and unfinished words behind the last safe boundary.
+        guard let boundary = text.lastIndex(where: { " 。！？".contains($0) }) else { return "" }
+        let whole = text[..<(text[boundary] == " " ? boundary : text.index(after: boundary))]
         // Digits with what may stand between those of one number.
         let end = whole.lastIndex { !$0.isNumber && !" .-/".contains($0) }.map(whole.index(after:)) ?? whole.startIndex
         let tail = whole[end...]
@@ -53,7 +55,11 @@ enum AnswerText {
 
     /// What follows "a senha é", "o código é", "the PIN is" is hidden to the end of its sentence, also when it is a plain word.
     static func withoutPasswords(_ text: String) -> String {
-        PlainPassword.hidden(in: withoutOddWords(text), by: hidden)
+        let protected = text.replacingOccurrences(
+            of: #"(?:密码|口令|验证码|动态码|密钥|银行卡号|身份证号)\s*(?:是|为|[:：=])\s*[^。！？\n]+"#,
+            with: hidden, options: .regularExpression
+        )
+        return PlainPassword.hidden(in: withoutOddWords(protected), by: hidden)
     }
 
     /// "a senha é Abc123", "password: hunter2": a word that no text would have there.

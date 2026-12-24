@@ -38,6 +38,17 @@ struct ConfirmationQuestionTests {
 
     private var noteRow: ScreenElement { element(.row, label: "Teste Versailles", app: Self.notes) }
 
+    @Test func chineseTargetAndSecureField() throws {
+        let question = ConfirmationQuestion.text(for: .press(try KeyCombo(key: "delete")),
+            context: context(Self.notes, element: noteRow), preferredLanguages: ["zh-Hans"])
+        #expect(question.contains("删除“Teste Versailles”备忘录"))
+        let field = element(.textField, label: "密码", app: Self.browser)
+        let secure = ConfirmationQuestion.text(for: .typeText(text: "示例文字", into: .element(field.id)),
+            context: context(Self.browser, element: field, secure: true), preferredLanguages: ["zh-CN"])
+        #expect(secure.contains("密码"))
+        #expect(!secure.contains("示例文字"))
+    }
+
     @Test func deleteKeyOnANoteNamesTheNote() throws {
         let question = Self.portuguese(
             for: .press(try KeyCombo(key: "delete")),
@@ -215,7 +226,7 @@ struct ConfirmationQuestionTests {
         )
         #expect(evaluation.verdict == .confirm)
         #expect(evaluation.risk == .medium)
-        #expect(evaluation.summary == localizedText("Apagar a nota “Teste Versailles”?", "Delete the note “Teste Versailles”?"))
+        #expect(evaluation.summary == localizedText("Apagar a nota “Teste Versailles”?", "Delete the note “Teste Versailles”?", chinese: "要在“Notas”中删除“Teste Versailles”备忘录吗？"))
     }
 
     /// "apaga a nota Teste Versailles": a recoverable deletion the person asked for goes without a question

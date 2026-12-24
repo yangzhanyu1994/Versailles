@@ -642,3 +642,19 @@ extension LiveSpeechTokens {
     private static let heardForPost: Set<String> = ["posto", "poste", "poco", "pulso", "push", "posth"]
     private static let pointed: Set<String> = ["esse", "este", "nesse", "neste", "desse", "deste"]
 }
+
+extension ItemRequest {
+    package func chineseItem(named name: String, isPerson: Bool) -> String {
+        if action == .follow { return name.isEmpty ? "此账号" : "“\(name)”" }
+        if !name.isEmpty && !isPerson { return "“\(name)”" }
+        let noun = switch thing {
+        case .post, .item, .account: "帖子"
+        case .video: "视频"
+        case .photo: "照片"
+        case .comment: "评论"
+        case .email: "邮件"
+        case .product: "商品"
+        }
+        return name.isEmpty ? "此" + noun : "“\(name)”的" + noun
+    }
+}

@@ -900,14 +900,26 @@ private struct ProviderEditor: View {
             }
             if fields.entry.isModelBestPreset { ModelBestPicker(name: $fields.entry.model) }
             if fields.entry.isDeepSeekPreset { DeepSeekPicker(name: $fields.entry.model, effort: $fields.entry.deepSeekEffort) }
-            ProviderModelField(model: model, name: $fields.entry.model, canList: entry.type != .apple && (entry.type != .jev || entry.sharedKeyService != nil),
-                               discoveryKey: entry.isDeepSeekPreset || entry.isModelBestPreset ? fields.key : "",
-                               listingEnabled: canConnect, providerID: entry.id) {
-                (fields.entry, draft.draftKey)
+            if entry.type == .doubaoTTS {
+                Text(verbatim: DoubaoTTS.resource)
+                TextField(appText("ID da voz", "Voice ID", chinese: "音色 ID"), text: Binding(
+                    get: { draft.entry.options["voice"] ?? "" },
+                    set: { draft.entry.options["voice"] = $0 }
+                ))
+                Text(appText("A Doubao recebe o texto lido. Pode haver cobrança.",
+                             "Text read aloud is sent to Doubao. Charges may apply.",
+                             chinese: "启用后，朗读的文字将发送到豆包，可能产生费用。请使用新版语音控制台的 API 密钥和已开通的 2.0 音色。"))
+                    .font(.caption)
+            } else {
+                ProviderModelField(model: model, name: $fields.entry.model, canList: entry.type != .apple && (entry.type != .jev || entry.sharedKeyService != nil),
+                                   discoveryKey: entry.isDeepSeekPreset || entry.isModelBestPreset ? fields.key : "",
+                                   listingEnabled: canConnect, providerID: entry.id) {
+                    (fields.entry, draft.draftKey)
+                }
             }
             HStack {
                 Button(appText("Salvar", "Save", chinese: "保存")) { submit(.save) }.buttonStyle(SetupButtonStyle(prominent: true))
-                if entry.type != .doubaoASR {
+                if entry.type != .doubaoASR && entry.type != .doubaoTTS {
                     Button(entry.needsPaidTest ? appText("Testar localmente", "Test Locally", chinese: "在本机测试") : OnboardingStrings.testConnectionLabel(locale: model.state.locale)) {
                         submit(.test)
                     }.disabled(!entry.enabled || !canConnect)

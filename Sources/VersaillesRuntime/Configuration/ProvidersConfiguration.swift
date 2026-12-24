@@ -11,6 +11,7 @@ public enum ConfiguredProviderType: String, CaseIterable, Hashable, Codable, Sen
     case anthropic
     case openAISpeech
     case doubaoASR
+    case doubaoTTS
     case apple
     /// The person's own ChatGPT plan, through "Sign in with ChatGPT".
     case chatGPTSubscription
@@ -24,6 +25,7 @@ public enum ConfiguredProviderType: String, CaseIterable, Hashable, Codable, Sen
             return .decision
         case .openAICompatible, .gemini, .anthropic, .chatGPTSubscription, .claudeCodeSubscription:
             return .generator
+        case .doubaoTTS: return .textToSpeech
         case .doubaoASR: return .speechToText
         case .openAISpeech, .apple:
             return .speechToText
@@ -38,6 +40,7 @@ public enum ConfiguredProviderType: String, CaseIterable, Hashable, Codable, Sen
         case .openAICompatible: return "OpenAI Compatible"
         case .gemini: return "Google Gemini"
         case .anthropic: return "Anthropic"
+        case .doubaoTTS: return appText("Doubao · síntese de voz", "Doubao · streaming speech", chinese: "豆包 · 流式语音合成")
         case .doubaoASR: return appText("Doubao · reconhecimento de fala", "Doubao · streaming recognition", chinese: "豆包 · 流式语音识别")
         case .openAISpeech: return "OpenAI Speech"
         case .apple: return "Apple Speech"
@@ -201,6 +204,7 @@ public struct ConfiguredProvider: Hashable, Codable, Sendable {
             return .decision
         case .openAICompatible, .gemini, .anthropic, .chatGPTSubscription, .claudeCodeSubscription:
             return .generator
+        case .doubaoTTS: return .textToSpeech
         case .doubaoASR: return .speechToText
         case .openAISpeech, .apple:
             if capabilities.contains(.textToSpeech),
@@ -454,6 +458,16 @@ public extension ConfiguredProvider {
             secretRef: SecretRef(name: "provider.anthropic.apiKey"),
             limits: ProviderLimits(maxOutputTokens: AnthropicGenerator.defaultMaxOutputTokens, timeoutSeconds: 60),
             options: ["apiVersion": apiVersion]
+        )
+    }
+
+    static func doubaoTTS() -> ConfiguredProvider {
+        ConfiguredProvider(
+            id: ProviderID(rawValue: "doubao-tts"), type: .doubaoTTS,
+            capabilities: [.textToSpeech, .streamingOutput], priority: 50,
+            enabled: false, model: DoubaoTTS.resource,
+            secretRef: SecretRef(name: "provider.doubao-tts.apiKey"),
+            options: ["voice": DoubaoTTS.defaultVoice]
         )
     }
 

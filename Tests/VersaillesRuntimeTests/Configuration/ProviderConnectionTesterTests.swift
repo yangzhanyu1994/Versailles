@@ -82,7 +82,7 @@ struct ProviderConnectionTesterTests {
         #expect(report.isSuccess)
         #expect(report.failure == nil)
         #expect(report.checkedEndpoint == "/v1/models")
-        #expect(report.messagePtBR.contains(appText("funcionando", "working")))
+        #expect(report.messagePtBR.contains(appText("funcionando", "working", chinese: "连接成功")))
         let requests = transport.recordedRequests()
         #expect(requests.count == 1)
         #expect(requests[0].method == "GET")
@@ -101,7 +101,7 @@ struct ProviderConnectionTesterTests {
             #expect(report.isSuccess == false)
             #expect(report.failure == .rejectedKey)
             #expect(report.httpStatus == status)
-            #expect(report.messagePtBR.contains(appText("recusada", "rejected")))
+            #expect(report.messagePtBR.contains(appText("recusada", "rejected", chinese: "被拒绝")))
             try assertReportHasNoKey(report)
         }
     }
@@ -112,7 +112,7 @@ struct ProviderConnectionTesterTests {
         let report = await tester.test(quebraEntry())
         #expect(report.failure == .insufficientBalance)
         #expect(report.httpStatus == 402)
-        #expect(report.messagePtBR.contains(appText("Sem saldo", "No balance")))
+        #expect(report.messagePtBR.contains(appText("Sem saldo", "No balance", chinese: "余额不足")))
         try assertReportHasNoKey(report)
     }
 
@@ -136,7 +136,7 @@ struct ProviderConnectionTesterTests {
         let tester = try await testerWithKey(transport, timeout: .milliseconds(200))
         let report = await tester.test(quebraEntry())
         #expect(report.failure == .timeout)
-        #expect(report.messagePtBR.contains(appText("demorou", "took too long")))
+        #expect(report.messagePtBR.contains(appText("demorou", "took too long", chinese: "超时")))
         try assertReportHasNoKey(report)
     }
 
@@ -195,8 +195,8 @@ struct ProviderConnectionTesterTests {
             let report = await tester.test(entry)
             #expect(report.failure == .invalidConfiguration, "case: \(raw)")
             #expect(report.isSuccess == false, "case: \(raw)")
-            #expect(report.messagePtBR.contains(appText("inválido", "Invalid")), "case: \(raw)")
-            #expect(report.messagePtBR.contains(appText("Nenhuma chamada", "No call")), "case: \(raw)")
+            #expect(report.messagePtBR.contains(appText("inválido", "Invalid", chinese: "无效")), "case: \(raw)")
+            #expect(report.messagePtBR.contains(appText("Nenhuma chamada", "No call", chinese: "未发送请求")), "case: \(raw)")
             #expect(transport.recordedRequests().isEmpty, "case: \(raw)")
             try assertReportHasNoKey(report)
         }
@@ -322,7 +322,7 @@ struct ProviderConnectionTesterTests {
         let tester = try await testerWithKey(transport)
         let report = await tester.test(quebraEntry())
         #expect(report.failure == .endpointNotFound)
-        #expect(report.messagePtBR.contains("(405)"))
+        #expect(report.messagePtBR.contains(appText("(405)", "(405)", chinese: "（405）")))
         #expect(!report.messagePtBR.contains("(404)"))
     }
 
@@ -344,7 +344,7 @@ struct ProviderConnectionTesterTests {
         #expect(report.failure == .noFreeEndpoint)
         #expect(report.mayCostMoney == true)
         #expect(report.performedPaidCall == false)
-        #expect(report.messagePtBR.contains(appText("Nada foi enviado", "Nothing was sent")))
+        #expect(report.messagePtBR.contains(appText("Nada foi enviado", "Nothing was sent", chinese: "未发送任何内容")))
         #expect(transport.recordedRequests().isEmpty)
     }
 
@@ -526,7 +526,7 @@ struct ProviderConnectionTesterTests {
         let tester = try await testerWithKey(URLSessionTransport(), timeout: .seconds(5))
         let report = await tester.test(quebraEntry(baseURL: deadBase))
         #expect(report.failure == .unreachable)
-        #expect(report.messagePtBR.contains(appText("endereço", "address")))
+        #expect(report.messagePtBR.contains(appText("endereço", "address", chinese: "地址")))
         try assertReportHasNoKey(report)
     }
 

@@ -3536,6 +3536,11 @@ public actor SessionCoordinator {
             var replyVerbs: [String] = []
             var replyCharacters = 0
             var replyFromModel = false
+            var growingReply: GrowingReply?
+            defer {
+                growingReply?.cancel()
+                if growingReply != nil, activeTurnGeneration == generation { speakingNow = nil }
+            }
             let replyRound = iteration
             defer {
                 if replyFromModel {
@@ -3586,7 +3591,21 @@ public actor SessionCoordinator {
                     if case let .answering(answer) = plannedStep {
                         // A step refused on the way is what the person will be told: no answer is begun over it.
                         guard untoldRefusal == nil, unreadableLines.isEmpty else { continue }
-                        await showAnswer(answer, isComplete: false, generation: generation)
+                        let visible = await showAnswer(answer, isComplete: false, generation: generation)
+                        // Never start reading an unfinished screen interpretation, an action
+                        // result or a retry. Wait for the approved final answer in those cases.
+                        if !answer.readsScreen, !streamScreenTextInPrompt, !actedThisAnswer,
+                           executedSteps == 0, iteration == 0, onlyAnswer == nil,
+                           configuration.speakReplies, !configuration.silentMode,
+                           let visible, let prefix = GrowingReply.settledPrefix(visible),
+                           let pipeline = invocationVoicePipeline, canContinueGeneration(generation) {
+                            if growingReply == nil {
+                                growingReply = await pipeline.startReply(prefix)
+                            } else {
+                                growingReply?.extend(prefix)
+                            }
+                            if growingReply != nil, canContinueGeneration(generation) { speakingNow = prefix }
+                        }
                         continue
                     }
 
@@ -4126,7 +4145,15 @@ public actor SessionCoordinator {
                 } else if let shown = await showAnswer(finalAnswer, isComplete: true, generation: generation) {
                     answered = true
                     turnReply = .answered(shown)
-                    await speakReply(shown, generation: generation)
+                    if var reply = growingReply {
+                        guard canContinueGeneration(generation) else { return }
+                        reply.extend(shown)
+                        speakingNow = shown
+                        await dependencies.eventBus.publish(.assistantSpeech(shown))
+                        await reply.finish()
+                    } else {
+                        await speakReply(shown, generation: generation)
+                    }
                 } else {
                     // Nothing in it could be shown.
                     await presentFailure(SpokenMessages.plannerGaveNoAction(), generation: generation)

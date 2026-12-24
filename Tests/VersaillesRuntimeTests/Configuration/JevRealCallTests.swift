@@ -96,17 +96,17 @@ struct JevRealCallTests {
         let r422 = await tester.testJevWithRealCall(jev(baseURL: server.url("/v1")))
         #expect(r422.failure == .requestRejected)
         #expect(r422.httpStatus == nil || r422.httpStatus == 422)
-        #expect(r422.messagePtBR.hasPrefix(appText("O provedor recusou o pedido de teste (422): ", "The provider rejected the test request (422): ")))
+        #expect(r422.messagePtBR.hasPrefix(appText("O provedor recusou o pedido de teste (422): ", "The provider rejected the test request (422): ", chinese: "服务商拒绝了测试请求（422）：")))
         #expect(r422.messagePtBR.contains("questions.ping.noul.criteria"))
         #expect(r422.messagePtBR.contains("Input should be a valid dictionary"))
-        #expect(!r422.messagePtBR.contains(appText("Tente de novo", "Try again")))
+        #expect(!r422.messagePtBR.contains(appText("Tente de novo", "Try again", chinese: "重试")))
         #expect(!r422.messagePtBR.contains("SENSITIVE-INPUT-ECHO"), "never echo the request input")
         #expect(r422.performedPaidCall)
         assertNoKey(r422)
 
         let r400 = await tester.testJevWithRealCall(jev(baseURL: server.url("/bad400")))
         #expect(r400.failure == .requestRejected)
-        #expect(r400.messagePtBR == appText("O provedor recusou o pedido de teste (400): Invalid image request", "The provider rejected the test request (400): Invalid image request"))
+        #expect(r400.messagePtBR == appText("O provedor recusou o pedido de teste (400): Invalid image request", "The provider rejected the test request (400): Invalid image request", chinese: "服务商拒绝了测试请求（400）：Invalid image request"))
     }
 
     @Test func status429And503AreTransient() async throws {
@@ -120,13 +120,13 @@ struct JevRealCallTests {
 
         let r429 = await tester.testJevWithRealCall(jev(baseURL: server.url("/slow-down")))
         #expect(r429.failure == .rateLimited)
-        #expect(r429.messagePtBR.contains("(429)"))
-        #expect(r429.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment")))
+        #expect(r429.messagePtBR.contains(appText("(429)", "(429)", chinese: "（429）")))
+        #expect(r429.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment", chinese: "稍后重试")))
 
         let r503 = await tester.testJevWithRealCall(jev(baseURL: server.url("/v1")))
         #expect(r503.failure == .serverError)
-        #expect(r503.messagePtBR.contains("(503)"))
-        #expect(r503.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment")))
+        #expect(r503.messagePtBR.contains(appText("(503)", "(503)", chinese: "（503）")))
+        #expect(r503.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment", chinese: "稍后重试")))
         assertNoKey(r429)
         assertNoKey(r503)
     }
@@ -137,7 +137,7 @@ struct JevRealCallTests {
         let impatient = try await tester(LoopbackRedirect(server), timeout: .milliseconds(300))
         let report = await impatient.testJevWithRealCall(jev(baseURL: server.baseURL))
         #expect(report.failure == .timeout)
-        #expect(report.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment")))
+        #expect(report.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment", chinese: "稍后重试")))
     }
 
     /// The request's own `timeoutInterval` equals the tester's deadline, so URLSession can give
@@ -146,7 +146,7 @@ struct JevRealCallTests {
         let transport = StubTransport { _ in throw URLError(.timedOut) }
         let report = await (try await tester(transport)).testJevWithRealCall(ConfiguredProvider.jev())
         #expect(report.failure == .timeout)
-        #expect(report.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment")))
+        #expect(report.messagePtBR.contains(appText("Tente de novo em instantes", "Try again in a moment", chinese: "稍后重试")))
     }
 
     @Test func okResponseWithUnreadableBodyIsADecodingFailure() async throws {
@@ -164,7 +164,7 @@ struct JevRealCallTests {
         let body = "{\"detail\":\"\(long) \(Self.jevKey) sk-live-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\"}"
         let transport = StubTransport { _ in HTTPResponse(statusCode: 422, body: Data(body.utf8)) }
         let report = await (try await tester(transport)).testJevWithRealCall(ConfiguredProvider.jev())
-        let reason = try #require(report.messagePtBR.split(separator: ":", maxSplits: 1).last)
+        let reason = try #require(report.messagePtBR.split(maxSplits: 1, whereSeparator: { $0 == ":" || $0 == "：" }).last)
         #expect(reason.trimmingCharacters(in: .whitespaces).count <= ProviderConnectionTester.reasonLimit)
         assertNoKey(report)
         #expect(!report.messagePtBR.contains("sk-live"))
@@ -181,7 +181,7 @@ struct JevRealCallTests {
         for body in ["", "<html><body>Bad Request</body></html>"] {
             let transport = StubTransport { _ in HTTPResponse(statusCode: 422, body: Data(body.utf8)) }
             let report = await (try await tester(transport)).testJevWithRealCall(ConfiguredProvider.jev())
-            #expect(report.messagePtBR == appText("O provedor recusou o pedido de teste (422).", "The provider rejected the test request (422)."))
+            #expect(report.messagePtBR == appText("O provedor recusou o pedido de teste (422).", "The provider rejected the test request (422).", chinese: "服务商拒绝了测试请求（422）。"))
         }
     }
 
@@ -240,7 +240,7 @@ struct JevRealCallTests {
         #expect(failed.state == .failed)
         #expect(failed.code == "request_rejected")
         #expect(failed.labelPtBR == appText("Falhou no último teste", "Failed the last test", chinese: "上次测试失败"))
-        #expect(failed.detailPtBR == appText("O provedor recusou o pedido de teste.", "The provider rejected the test request."))
+        #expect(failed.detailPtBR == appText("O provedor recusou o pedido de teste.", "The provider rejected the test request.", chinese: "服务商拒绝了测试请求。"))
         let untouched = await flow.connectionStatus(for: quebraID)
         #expect(untouched.state == .keySaved)
 

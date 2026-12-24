@@ -198,7 +198,9 @@ extension TurnRouterEngine {
             return .steps([step], metrics: metrics, route: .local)
         case let .alreadyDone(item):
             report(.alreadyDone)
-            let name = request.item(named: item.name, isPerson: item.isPerson, portuguese: SpokenMessages.isPortuguese())
+            let name = usesSimplifiedChinese(Locale.preferredLanguages)
+                ? request.chineseItem(named: item.name, isPerson: item.isPerson)
+                : request.item(named: item.name, isPerson: item.isPerson, portuguese: SpokenMessages.isPortuguese())
             let said = PlannerAnswer(text: SpokenMessages.itemAlreadySo(request, name), readsScreen: false)
             return .planned(Self.stream(of: [.control(.answer(said))]), metrics: metrics)
         case let .several(items):

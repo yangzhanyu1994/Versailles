@@ -16,6 +16,9 @@ public enum ConfirmationQuestion {
     public static func text(
         for action: Action, context: SafetyContext, preferredLanguages languages: [String] = Locale.preferredLanguages
     ) -> String {
+        if usesSimplifiedChinese(languages) {
+            return PrivacyRedactor().redactText(chinese(action, context: context)).text
+        }
         let question = localizedText("pt", "en", languages) == "pt"
             ? portuguese(action, context: context) : english(action, context: context)
         return PrivacyRedactor().redactText(question).text
@@ -34,6 +37,22 @@ public enum ConfirmationQuestion {
         let name = cut(name, limit: nameLimit) ?? ""
         let item = request.item(named: name, isPerson: isPerson, portuguese: isPortuguese)
         let written = quoted(cut(request.text, limit: publishedLimit)) ?? ""
+        if usesSimplifiedChinese(languages) {
+            let object = request.chineseItem(named: name, isPerson: isPerson)
+            let question = switch (request.action, request.undoes) {
+            case (.comment, _) where opens: "要打开\(object)的回复框吗？"
+            case (.comment, _): "要给\(object)回复\(written)吗？"
+            case (.like, false): "要点赞\(object)吗？"
+            case (.like, true): "要取消对\(object)的点赞吗？"
+            case (.save, false): "要收藏\(object)吗？"
+            case (.save, true): "要将\(object)移出收藏吗？"
+            case (.repost, false): "要转发\(object)吗？"
+            case (.repost, true): "要撤销对\(object)的转发吗？"
+            case (.follow, false): "要关注\(object)吗？"
+            case (.follow, true): "要取消关注\(object)吗？"
+            }
+            return PrivacyRedactor().redactText(question).text
+        }
         /// "De" and "a" joined to the article of the item.
         func of(_ item: String) -> String { item.hasPrefix("o ") ? "d" + item : item.hasPrefix("a ") ? "d" + item : "de " + item }
         func to(_ item: String) -> String { item.hasPrefix("o ") ? "a" + item : item.hasPrefix("a ") ? "à" + item.dropFirst() : "a " + item }
@@ -449,5 +468,87 @@ public enum ConfirmationQuestion {
         guard !clean.isEmpty else { return nil }
         guard clean.count > limit else { return clean }
         return String(clean.prefix(limit - 1)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    private static func chinese(_ action: Action, context: SafetyContext) -> String {
+        let target = context.target
+        let place = placeName(target).map { "在“\($0)”中" } ?? ""
+        let label = target.element.flatMap { cut(name(of: $0), limit: nameLimit) }
+        let name = quoted(label) ?? ""
+        let role: String = switch target.element?.role {
+        case .textField, .textArea, .comboBox: "输入框"
+        case .button: "按钮"
+        case .link: "链接"
+        case .checkbox: "复选框"
+        case .menuItem: "菜单项"
+        case .tab: "标签页"
+        case .cell, .row:
+            switch target.app?.bundleID?.lowercased() {
+            case "com.apple.notes": "备忘录"
+            case "com.apple.mail": "邮件"
+            case "com.apple.reminders": "提醒事项"
+            default: "项目"
+            }
+        default: ""
+        }
+        let item = name + role
+        let field = item.isEmpty ? "未知输入框" : item
+        let canShow = !SafetyTextAnalysis.isSecureTextField(target) && !target.isFocusedElementSecure
+        if let effect = KeyEffect(action, context: context) {
+            switch effect {
+            case .quit: return "要退出\(quoted(cut(target.app?.name, limit: nameLimit)) ?? "前台应用")吗？"
+            case .closeTab: return "要\(place)关闭当前标签页吗？"
+            case .closeWindow: return "要\(place)关闭当前窗口吗？"
+            case .moveToTrash: return "要将\(trashedName(target) ?? "所选项目")移到废纸篓吗？"
+            case .copy: return "要\(place)复制\(field)中的所选内容吗？"
+            case .cut: return "要\(place)剪切\(field)中的所选内容吗？"
+            case .paste: return "要\(place)将剪贴板内容粘贴到\(field)吗？"
+            }
+        }
+        switch action {
+        case let .press(combo):
+            if !name.isEmpty, ["delete", "forward-delete"].contains(combo.key) {
+                return "要\(place)删除\(item)吗？"
+            }
+            return "要\(place)对\(field)按下 \(keyName(combo, english: true)) 吗？"
+        case let .click(_, button, count):
+            let verb = switch button {
+            case .left: count == 2 ? "双击" : "点击"
+            case .right: "右键点击"
+            case .middle: "用中键点击"
+            }
+            let times = count > 1 && verb != "双击" ? " \(count) 次" : ""
+            let dialog = DialogPurpose.of(action, target: target) == nil ? nil : cut(target.dialogText, limit: dialogLimit)
+            let prefix = dialog.map { "针对“\($0)”，" } ?? ""
+            return "\(prefix)要\(place)\(verb)\(item.isEmpty ? "目标位置" : item)\(times)吗？"
+        case let .typeText(text, _):
+            let value = canShow ? quoted(cut(text, limit: valueLimit)) ?? "文字" : "文字"
+            let count = SafetyTextAnalysis.returnKeyCount(in: text)
+            let enter = count > 0 ? "，并按 \(count) 次回车键" : ""
+            return "要\(place)向\(field)输入\(value)\(enter)吗？"
+        case let .setValue(_, value):
+            let shown = canShow ? quoted(cut(value, limit: valueLimit)) ?? "空值" : "指定值"
+            return "要\(place)将\(field)设为\(shown)吗？"
+        case let .performElementAction(_, raw):
+            let actionName = elementActionName(raw)
+            let object = item.isEmpty ? "该项目" : item
+            if deletes(actionName) { return "要\(place)删除\(object)吗？" }
+            let verb = switch actionName {
+            case "AXPress", "AXPick", "AXConfirm", nil: "点击\(object)"
+            case "AXShowMenu": "打开\(object)的菜单"
+            case "AXIncrement": "增大\(object)的值"
+            case "AXDecrement": "减小\(object)的值"
+            case "AXCancel": "取消\(object)"
+            case let custom?: "对\(object)执行“\(custom)”"
+            }
+            return "要\(place)\(verb)吗？"
+        case let .openURL(url): return url.host.map { "要打开网站“\($0)”吗？" } ?? "要打开这个地址吗？"
+        case .drag: return "要\(place)拖动\(item.isEmpty ? "目标" : item)吗？"
+        case .scroll: return "要\(place)滚动页面吗？"
+        case .moveMouse: return "要\(place)移动指针吗？"
+        case let .activate(app): return "要将\(quoted(cut(app.name, limit: nameLimit)) ?? "应用")切到前台吗？"
+        case let .openApplication(app): return "要打开\(quoted(cut(app, limit: nameLimit)) ?? "应用")吗？"
+        case .wait: return "要等待吗？"
+        }
     }
 }

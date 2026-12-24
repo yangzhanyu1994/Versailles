@@ -87,7 +87,7 @@ public final class ShellModel {
     }
 
     static let presets = ProvidersConfiguration.defaults.providers + [
-        ConfiguredProvider.doubaoASR(), .openAISpeechToText(enabled: true), .openAITextToSpeech(enabled: true)
+        ConfiguredProvider.doubaoASR(), .doubaoTTS(), .openAISpeechToText(enabled: true), .openAITextToSpeech(enabled: true)
     ]
 
     var remainingPresets: [ConfiguredProvider] {

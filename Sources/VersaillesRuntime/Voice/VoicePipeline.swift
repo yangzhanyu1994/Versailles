@@ -460,6 +460,27 @@ public actor VoicePipeline {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
+        try await playSpeech(trimmed, output: output) {
+            tts.synthesize(trimmed, voice: voice, locale: locale)
+        }
+    }
+
+    func startReply(_ first: String) -> GrowingReply? {
+        guard !isMuted, !Task.isCancelled,
+              let tts = dependencies.textToSpeech as? any IncrementalSpeechProvider,
+              let output = dependencies.audioOutput else { return nil }
+        let input = AsyncThrowingStream<String, Error>.makeStream()
+        input.continuation.yield(first)
+        let playback = Task {
+            guard !Task.isCancelled else { return }
+            try? await self.playSpeech(first, output: output) { tts.synthesize(input.stream, voice: nil) }
+        }
+        return GrowingReply(sent: first, input: input.continuation, playback: playback)
+    }
+
+    private func playSpeech(_ trimmed: String, output: any AudioOutput,
+                            makeChunks: () -> AsyncThrowingStream<AudioChunk, Error>) async throws {
+        guard !Task.isCancelled else { return }
         await stopSpeaking()
         guard !isMuted, !Task.isCancelled else { return }
         speechGeneration &+= 1
@@ -468,7 +489,7 @@ public actor VoicePipeline {
         bargeIn.begin(at: clock.now)
         eventsContinuation.yield(.speechStarted(trimmed))
 
-        let chunks = tts.synthesize(trimmed, voice: voice, locale: locale)
+        let chunks = makeChunks()
         let task = Task { [weak self] in
             do {
                 try await output.play(chunks)
