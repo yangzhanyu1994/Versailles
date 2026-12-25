@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import Testing
 import VersaillesCore
 import VersaillesPlatform
@@ -7,40 +6,37 @@ import VersaillesProviders
 import VersaillesTestSupport
 @testable import VersaillesRuntime
 
-private final class SessionSocket: MiniCPMRealtimeSocket, Sendable {
-    private struct State: Sendable {
-        var inbound: [String] = []
-        var outbound: [String] = []
-        var waiters: [CheckedContinuation<String, Error>] = []
-        var closed = false
-    }
-
-    private let state = Mutex(State())
+private final class SessionSocket: MiniCPMRealtimeSocket, @unchecked Sendable {
+    private let lock = NSLock()
+    private var inbound: [String] = []
+    private var outbound: [String] = []
+    private var waiters: [CheckedContinuation<String, Error>] = []
+    private var closed = false
 
     func enqueue(_ text: String) {
-        let waiter: CheckedContinuation<String, Error>? = state.withLock { value in
-            if let first = value.waiters.first {
-                value.waiters.removeFirst()
+        let waiter: CheckedContinuation<String, Error>? = lock.withLock {
+            if let first = waiters.first {
+                waiters.removeFirst()
                 return first
             }
-            value.inbound.append(text)
+            inbound.append(text)
             return nil
         }
         waiter?.resume(returning: text)
     }
 
-    func sent() -> [String] { state.withLock { $0.outbound } }
+    func sent() -> [String] { lock.withLock { outbound } }
 
     func sendText(_ text: String) async throws {
-        state.withLock { $0.outbound.append(text) }
+        lock.withLock { outbound.append(text) }
     }
 
     func receiveText() async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
-            let result: Result<String, Error>? = state.withLock { value in
-                if value.closed { return .failure(VersaillesError.cancelled) }
-                if !value.inbound.isEmpty { return .success(value.inbound.removeFirst()) }
-                value.waiters.append(continuation)
+            let result: Result<String, Error>? = lock.withLock {
+                if closed { return .failure(VersaillesError.cancelled) }
+                if !inbound.isEmpty { return .success(inbound.removeFirst()) }
+                waiters.append(continuation)
                 return nil
             }
             switch result {
@@ -52,11 +48,11 @@ private final class SessionSocket: MiniCPMRealtimeSocket, Sendable {
     }
 
     func shutdown() {
-        let pending = state.withLock { value -> [CheckedContinuation<String, Error>] in
-            value.closed = true
-            let waiters = value.waiters
-            value.waiters.removeAll()
-            return waiters
+        let pending = lock.withLock { () -> [CheckedContinuation<String, Error>] in
+            closed = true
+            let pending = waiters
+            waiters.removeAll()
+            return pending
         }
         for waiter in pending { waiter.resume(throwing: VersaillesError.cancelled) }
     }
