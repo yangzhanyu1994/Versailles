@@ -487,6 +487,14 @@ struct ProviderList: View {
                 Text(section.localizedExplanation).font(.callout).foregroundStyle(Color.setupSecondary)
             }
             DecisionKeyNote(model: model, selection: selection)
+            if selection.group == .voice, model.minicpmSettings.enabled {
+                Text(appText("O MiniCPM-o 5.5 em tempo real está em uso. Os provedores de voz abaixo não conduzem essa conversa.",
+                             "MiniCPM-o 5.5 realtime is in use. The voice providers below do not run that conversation.",
+                             chinese: "MiniCPM-o 5.5 全双工当前使用中。下面的语音服务商不会用于这次实时对话。"))
+                    .font(.callout)
+                    .foregroundStyle(Color.setupSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if model.state.currentStep == .completed && selection.group == .decision {
                 Toggle(appText("Usar só o modo local, sem internet", "Use only local mode, no internet", chinese: "仅使用本地模式，不联网"), isOn: Binding(
                     get: { model.state.fastPathOnlyMode },
@@ -571,6 +579,62 @@ struct NewProviderMenu: View {
                 }
             }
         }.padding().buttonStyle(SetupButtonStyle())
+    }
+}
+
+/// Presentation-only labels for a provider row. Does not change which provider runs.
+enum ProviderRowPresentation {
+    static func enabledLabel(_ enabled: Bool) -> String {
+        enabled
+            ? appText("Ativado", "Enabled", chinese: "已启用")
+            : appText("Desativado", "Disabled", chinese: "已停用")
+    }
+
+    static func activeLabel() -> String {
+        appText("Em uso", "In use", chinese: "当前使用中")
+    }
+
+    static func roleLabel(index: Int) -> String {
+        index == 0
+            ? appText("Principal", "Primary", chinese: "主用")
+            : appText("Reserva \(index)", "Backup \(index)", chinese: "备用 \(index)")
+    }
+
+    /// The first enabled provider of the same kind, unless MiniCPM-o 5.5 owns the voice path.
+    static func isActive(
+        _ entry: ConfiguredProvider,
+        in section: ProviderGroupSection,
+        minicpmVoiceActive: Bool
+    ) -> Bool {
+        guard entry.enabled else { return false }
+        if section.group == .voice && minicpmVoiceActive { return false }
+        return section.entries
+            .map(\.provider)
+            .first { $0.enabled && $0.effectiveKind == entry.effectiveKind }?
+            .id == entry.id
+    }
+}
+
+private struct ProviderStatePill: View {
+    let enabled: Bool
+    let active: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(ProviderRowPresentation.enabledLabel(enabled))
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background((enabled ? Color.green : Color.secondary).opacity(0.16), in: Capsule())
+            if active {
+                Text(ProviderRowPresentation.activeLabel())
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.setupAccent.opacity(0.18), in: Capsule())
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -692,9 +756,10 @@ private struct ProviderRow: View {
         let entry = item.provider
         let name = providerName
         let claude = entry.type == .claudeCodeSubscription
-        let english = !SpokenMessages.isPortuguese()
-        let configure = english ? "Configure" : "Configurar"
+        let configure = appText("Configurar", "Configure", chinese: "配置")
         let modelName = claude ? ClaudeCodeLabels.model(entry.model) : entry.model
+        let active = ProviderRowPresentation.isActive(
+            entry, in: section, minicpmVoiceActive: model.minicpmSettings.enabled)
         let listingError = model.modelListErrors[entry.id]
         let connectionError = entry.enabled ? model.connectionError(for: entry.id) : nil
         let showAccountBelow = entry.type == .chatGPTSubscription && listingError == nil && connectionError == nil
@@ -713,10 +778,11 @@ private struct ProviderRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(name).font(.headline).lineLimit(1).help(name)
-                            let role = visualIndex == 0 ? (english ? "Primary" : "Principal")
-                                : (english ? "Backup \(visualIndex)" : "Reserva \(visualIndex)")
-                            Text(role + " · " + modelName)
+                            HStack(spacing: 6) {
+                                Text(name).font(.headline).lineLimit(1).help(name)
+                                ProviderStatePill(enabled: entry.enabled, active: active)
+                            }
+                            Text(ProviderRowPresentation.roleLabel(index: visualIndex) + " · " + modelName)
                                 .font(.callout).foregroundStyle(Color.setupSecondary).lineLimit(1)
                         }.frame(maxWidth: .infinity, alignment: .leading)
                         if !showAccountBelow {
@@ -735,6 +801,7 @@ private struct ProviderRow: View {
                 }
             }
             .frame(height: ProviderReorderMath.rowHeight)
+            .opacity(entry.enabled ? 1 : 0.55)
             Divider()
                 .opacity(max(0, 1 - lift))
         }
@@ -862,6 +929,7 @@ private struct ProviderEditor: View {
                 Button(action: done) { Label(appText("Lista", "List", chinese: "列表"), systemImage: "arrow.left").labelStyle(DobraLabel()) }
                 Text(entry.displayName ?? entry.type.defaultDisplayName).font(.headline)
                 Spacer()
+                ProviderStatePill(enabled: entry.enabled, active: false)
                 Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: $fields.entry.enabled)
             }
             if fields.key.isEmpty && entry == fields.original {
