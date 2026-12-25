@@ -107,13 +107,27 @@ public enum MiniCPMDesktopTools: Sendable {
         guard let data = argumentsJSON.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
-        for key in ["request", "action", "command", "instruction"] {
+        if let text = requestText(in: object) { return text }
+        // Some servers wrap the argument object in one more JSON string.
+        if let nested = object["arguments"] as? String,
+           let nestedData = nested.data(using: .utf8),
+           let nestedObject = try? JSONSerialization.jsonObject(with: nestedData) as? [String: Any] {
+            return requestText(in: nestedObject)
+        }
+        return nil
+    }
+
+    private static func requestText(in object: [String: Any]) -> String? {
+        for key in ["request", "action", "command", "instruction", "query", "text", "task", "input"] {
             if let request = object[key] as? String {
                 let trimmed = request.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty { return trimmed }
             }
         }
-        return nil
+        let strings = object.values.compactMap { $0 as? String }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && !$0.hasPrefix("{") }
+        return strings.count == 1 ? strings[0] : nil
     }
 
     /// A MiniCPM tool call is an explicit request from a session the person opened.
@@ -146,22 +160,33 @@ public protocol MiniCPMToolExecuting: Sendable {
 /// Runs `perform_desktop_request` through an injected handler and reports failures as text.
 public struct MiniCPMDesktopToolExecutor: MiniCPMToolExecuting {
     private let runRequest: @Sendable (String) async -> String
+    private let log: (@Sendable (String) -> Void)?
 
-    public init(runRequest: @escaping @Sendable (String) async -> String) {
+    public init(
+        log: (@Sendable (String) -> Void)? = nil,
+        runRequest: @escaping @Sendable (String) async -> String
+    ) {
+        self.log = log
         self.runRequest = runRequest
     }
 
     public func execute(_ call: MiniCPMToolCall) async -> String {
         if let error = call.errorMessage, !error.isEmpty {
+            log?("minicpm tool parse failed")
             return #"{"status":"error","message":"tool call parse failed"}"#
         }
         guard MiniCPMDesktopTools.isDesktopTool(call.name) else {
+            log?("minicpm tool unknown")
             return #"{"status":"error","message":"unknown tool"}"#
         }
         guard let request = MiniCPMDesktopTools.requestText(from: call.argumentsJSON) else {
+            log?("minicpm tool request missing chars=\(call.argumentsJSON.count)")
             return #"{"status":"error","message":"missing request"}"#
         }
+        log?("minicpm tool request chars=\(request.count) nonempty=true")
         let result = await runRequest(request)
+        let acted = !result.contains("no desktop action ran") && !result.contains("\"status\":\"error\"")
+        log?("minicpm tool finished acted=\(acted)")
         return result
     }
 }

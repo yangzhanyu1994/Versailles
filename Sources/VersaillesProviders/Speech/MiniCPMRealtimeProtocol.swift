@@ -354,11 +354,12 @@ public enum MiniCPMRealtimeProtocol: Sendable {
     private static func decodeToolCall(_ object: [String: Any]) -> MiniCPMToolCall {
         let id = object["tool_call_id"] as? String ?? ""
         let call = object["call"] as? [String: Any] ?? [:]
-        let name = call["name"] as? String ?? ""
+        let name = (call["name"] as? String) ?? (object["name"] as? String) ?? ""
         let arguments: String
-        if let text = call["arguments"] as? String {
+        let rawArguments = call["arguments"] ?? object["arguments"]
+        if let text = rawArguments as? String {
             arguments = text.isEmpty ? "{}" : text
-        } else if let nested = call["arguments"],
+        } else if let nested = rawArguments,
                   let data = try? JSONSerialization.data(withJSONObject: nested),
                   let text = String(data: data, encoding: .utf8) {
             arguments = text

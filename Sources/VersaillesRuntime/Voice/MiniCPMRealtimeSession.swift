@@ -63,6 +63,12 @@ public actor MiniCPMRealtimeSession {
     private var lastJPEG: Data?
     private var handledTools: Set<String> = []
     private var spokenText = ""
+    /// Consecutive microphone chunks above the barge-in threshold, and their sample count.
+    private var bargeInChunks = 0
+    private var bargeInSamples = 0
+    /// About 250 ms at 16 kHz, and never a single transient.
+    private let bargeInMinimumChunks = 3
+    private let bargeInMinimumSamples = 4_000
 
     private let eventsContinuation: AsyncStream<MiniCPMRealtimeSessionEvent>.Continuation
     public let events: AsyncStream<MiniCPMRealtimeSessionEvent>
@@ -174,9 +180,18 @@ public actor MiniCPMRealtimeSession {
                 if Task.isCancelled || !running { break }
                 let samples = MiniCPMPCM.samples16k(from: chunk)
                 if playing, MiniCPMPCM.rms(samples) >= bargeInThreshold {
-                    await interruptPlayback()
-                    eventsContinuation.yield(.interrupted)
-                    await dependencies.overlay?.show(state: .listening, detail: nil)
+                    bargeInChunks += 1
+                    bargeInSamples += samples.count
+                    if bargeInChunks >= bargeInMinimumChunks, bargeInSamples >= bargeInMinimumSamples {
+                        bargeInChunks = 0
+                        bargeInSamples = 0
+                        await interruptPlayback()
+                        eventsContinuation.yield(.interrupted)
+                        await dependencies.overlay?.show(state: .listening, detail: nil)
+                    }
+                } else if playing {
+                    bargeInChunks = 0
+                    bargeInSamples = 0
                 }
                 pendingSamples.append(contentsOf: samples)
                 while pendingSamples.count >= MiniCPMPCM.samplesPerUnit {

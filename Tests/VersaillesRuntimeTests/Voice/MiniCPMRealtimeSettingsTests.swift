@@ -57,6 +57,8 @@ import VersaillesTestSupport
         #expect(MiniCPMDesktopTools.requestText(from: #"{"request":"open Calculator"}"#) == "open Calculator")
         #expect(MiniCPMDesktopTools.requestText(from: #"{"request":"  "}"#) == nil)
         #expect(MiniCPMDesktopTools.requestText(from: #"{"action":"open Calculator"}"#) == "open Calculator")
+        #expect(MiniCPMDesktopTools.requestText(from: #"{"query":"打开计算器"}"#) == "打开计算器")
+        #expect(MiniCPMDesktopTools.requestText(from: #"{"arguments":"{\"request\":\"open Calculator\"}"}"#) == "open Calculator")
         #expect(MiniCPMDesktopTools.declarations.first?.name == "perform_desktop_request")
         #expect(MiniCPMDesktopTools.isDesktopTool("run_desktop_action"))
     }

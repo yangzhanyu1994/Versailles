@@ -1347,6 +1347,10 @@ final class AppComposition {
                 let router = await makeRouter()
                 let silent = MiniCPMSpeechPolicy.sessionSilentMode(
                     existingSilent: model.silent, generateAudio: settings.generateAudio)
+                // Same hand-off as a shortcut request: the wake microphone closes so MiniCPM
+                // is the only capture while it listens and plays.
+                wake?.requestStarted(opensMicrophone: true)
+                requestMade = false
                 let current = try assembly.makeSession(
                     router: router, speech: AppleSpeechProvider(),
                     synthesis: AppleTextToSpeechProvider(), silent: silent, events: events)
@@ -1358,22 +1362,27 @@ final class AppComposition {
                 case .ptBR: locale = "pt-BR"
                 case .en: locale = "en-US"
                 }
-                let tools = MiniCPMDesktopToolExecutor { [assembly] request in
+                let tools = MiniCPMDesktopToolExecutor(
+                    log: { ShortcutTrace.log($0) },
+                    runRequest: { [assembly, weak self] request in
                     let transcript = MiniCPMDesktopTools.addressedTranscript(request: request, locale: locale)
                     let before = Set(await assembly.journal.entries().map(\.id))
                     await current.runTurn(transcript: transcript)
                     let added = await assembly.journal.entries().filter { !before.contains($0.id) }
-                    if added.isEmpty {
+                    let succeeded = added.filter { $0.outcome == .success }
+                    ShortcutTrace.log("minicpm tool journal=\(added.count) succeeded=\(succeeded.count)")
+                    if succeeded.isEmpty {
                         return #"{"status":"ok","message":"no desktop action ran"}"#
                     }
-                    let summary = added.map(\.redactedSummary).joined(separator: "; ")
+                    await MainActor.run { self?.requestMade = true }
+                    let summary = succeeded.map(\.redactedSummary).joined(separator: "; ")
                     let payload: [String: String] = ["status": "done", "result": summary]
                     if let data = try? JSONSerialization.data(withJSONObject: payload),
                        let text = String(data: data, encoding: .utf8) {
                         return text
                     }
                     return #"{"status":"done"}"#
-                }
+                })
                 let realtime = MiniCPMRealtimeSession(
                     settings: settings,
                     apiKey: key,

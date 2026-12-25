@@ -160,9 +160,21 @@ private actor RecordingTools: MiniCPMToolExecuting {
         """)
         try await waitUntil { output.playCount() >= 1 }
 
+        let appendsBefore = socket.sent().filter { $0.contains("input.append") }.count
         input.deliver(pcmChunk(samples: 1_600, amplitude: 0.4))
-        try await waitUntil { output.stopCount() >= 1 }
+        try await waitUntil {
+            input.deliver(pcmChunk(samples: 16_000, amplitude: 0))
+            return socket.sent().filter { $0.contains("input.append") }.count > appendsBefore
+        }
+        #expect(output.stopCount() == 0)
+        #expect(await session.isPlaying == true)
+
+        try await waitUntil {
+            input.deliver(pcmChunk(samples: 1_600, amplitude: 0.4))
+            return output.stopCount() >= 1
+        }
         #expect(await session.isPlaying == false)
+        #expect(output.playCount() == 1)
         await session.stop()
     }
 }
