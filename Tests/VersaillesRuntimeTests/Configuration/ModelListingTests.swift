@@ -175,9 +175,26 @@ import VersaillesTestSupport
     }
 
     @Test func geminiShapedProxyThatNeverDeclaresMethodsIsNotFiltered() {
-        let body = Data("{\"models\":[{\"name\":\"models/proxy-a\"},{\"name\":\"models/proxy-b\"}]}".utf8)
+        let body = Data("{\"models\":[{\"name\":\"models/gemini-proxy-a\"},{\"name\":\"models/gemini-proxy-b\"}]}".utf8)
         let page = ProviderConnectionTester.parseModelPage(from: body, type: .gemini)
-        #expect(page?.models.map(\.id) == ["proxy-a", "proxy-b"])
+        #expect(page?.models.map(\.id) == ["gemini-proxy-a", "gemini-proxy-b"])
+    }
+
+    @Test func geminiListKeepsOnlyGeminiGenerateContentModels() {
+        let body = Data("""
+        {"models":[
+          {"name":"models/gemini-3.5-flash","supportedGenerationMethods":["generateContent"]},
+          {"name":"models/gemma-3-27b","supportedGenerationMethods":["generateContent"]},
+          {"name":"models/learnlm-2.0","supportedGenerationMethods":["generateContent"]},
+          {"name":"models/gemini-embedding-001","supportedGenerationMethods":["embedContent"]},
+          {"name":"models/imagen-5.0-generate","supportedGenerationMethods":["predict"]},
+          {"name":"models/veo-3.0","supportedGenerationMethods":["predict"]},
+          {"name":"models/aqa","supportedGenerationMethods":["generateAnswer"]},
+          {"id":"openai/gpt-6","supportedGenerationMethods":["generateContent"]}
+        ]}
+        """.utf8)
+        let page = ProviderConnectionTester.parseModelPage(from: body, type: .gemini)
+        #expect(page?.models.map(\.id) == ["gemini-3.5-flash"])
     }
 
     @Test func geminiDecisionPresetHasNoAutomaticList() async throws {

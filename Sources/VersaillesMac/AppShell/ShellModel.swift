@@ -595,6 +595,19 @@ public final class ShellModel {
         await inspectProviders()
     }
 
+    /// Drops the provider from the saved list. Its Keychain key stays, and a built-in
+    /// preset can be added again from the "+" menu.
+    func removeProvider(_ id: ProviderID) async throws {
+        var proposed = configuration
+        guard proposed.remove(providerID: id) else { return }
+        try await flow.saveProvidersConfiguration(proposed)
+        configuration = proposed
+        connectionErrors[id] = nil
+        modelListErrors[id] = nil
+        await refreshConnectionStatuses()
+        await inspectProviders()
+    }
+
     func save(_ entry: ConfiguredProvider, key: Secret? = nil) async throws {
         // A subscription's reference holds the whole session, never an API key.
         try await save([entry], key: entry.type == .chatGPTSubscription || entry.type == .claudeCodeSubscription ? nil : key)

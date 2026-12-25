@@ -1076,8 +1076,9 @@ public struct ProviderConnectionTester: Sendable {
             return nil
         }
         // Real Gemini lists carry live/duplex/Genie models with no `supportedGenerationMethods`
-        // at all, so the filter is strict whenever the page declares methods anywhere. A
-        // Gemini-shaped proxy that never declares them is left unfiltered.
+        // at all, so the method filter is strict whenever the page declares methods anywhere.
+        // A Gemini provider still keeps only ids that start with `gemini-`, so a foreign
+        // catalog (OpenRouter and the like) cannot fill this list.
         let pageDeclaresMethods = entries.contains { $0["supportedGenerationMethods"] is [String] }
         let filterToTextGenerators = geminiTextOnly && pageDeclaresMethods
         return entries.compactMap { entry in
@@ -1085,12 +1086,16 @@ public struct ProviderConnectionTester: Sendable {
                   !rawID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return nil
             }
+            let id = normalizedModelID(rawID)
+            if geminiTextOnly {
+                let lowered = id.lowercased()
+                guard lowered.hasPrefix("gemini-"), !lowered.contains("embedding") else { return nil }
+            }
             if filterToTextGenerators,
                !((entry["supportedGenerationMethods"] as? [String]) ?? []).contains("generateContent") {
                 return nil
             }
             let hints = capabilityHints(from: entry)
-            let id = normalizedModelID(rawID)
             let rawName = (entry["display_name"] as? String)
                 ?? (entry["displayName"] as? String)
                 ?? ((entry["name"] as? String).flatMap { $0.hasPrefix("models/") ? nil : $0 })
