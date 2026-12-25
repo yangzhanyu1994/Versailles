@@ -8,9 +8,10 @@ struct VoiceAlwaysReadyCopy: Equatable, Sendable {
     let detail: String
 
     init(preferredLanguages: [String] = Locale.preferredLanguages) {
-        title = appText("Manter a voz sempre pronta", "Keep voice always ready", preferredLanguages: preferredLanguages)
+        title = appText("Manter a voz sempre pronta", "Keep voice always ready", chinese: "始终保持语音就绪", preferredLanguages: preferredLanguages)
         detail = appText("Responde mais rápido ao apertar o atalho, mas pode ocupar até 1,3 GB de memória o tempo todo.",
                          "Responds faster when you press the shortcut, but can take up to 1.3 GB of memory all the time.",
+                         chinese: "按下快捷键后响应更快，但可能会一直占用最多约 1.3 GB 内存。",
                          preferredLanguages: preferredLanguages)
     }
 }

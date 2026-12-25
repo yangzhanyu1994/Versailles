@@ -74,11 +74,11 @@ struct ModelPicker: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel(appText("Limpar busca", "Clear search", chinese: "清除搜索")).help(appText("Limpar busca", "Clear search", chinese: "清除搜索"))
             }
-            Text(count == total ? "\(total)" : appText("\(count) de \(total)", "\(count) of \(total)"))
+            Text(count == total ? "\(total)" : appText("\(count) de \(total)", "\(count) of \(total)", chinese: "\(count) / \(total)"))
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 .padding(.horizontal, 8).frame(height: 20).fixedSize()
                 .background(accent.opacity(0.11), in: Capsule())
-                .accessibilityLabel(count == 1 ? appText("1 modelo", "1 model", chinese: "1 个模型") : appText("\(count) modelos", "\(count) models"))
+                .accessibilityLabel(count == 1 ? appText("1 modelo", "1 model", chinese: "1 个模型") : appText("\(count) modelos", "\(count) models", chinese: "\(count) 个模型"))
         }
         .padding(.horizontal, 10).frame(height: 36)
         .background(ink.opacity(0.045), in: shape)

@@ -186,7 +186,7 @@ struct WakeSettingsView: View {
 
     private func phraseRow(_ row: WakeSettingsEditor.Row) -> some View {
         let error = editor.problem(for: row.id).map { Copy.problem($0, preferredLanguages: languages) }
-        let remove = SpokenMessages.isPortuguese(languages) ? "Remover frase" : "Remove phrase"
+        let remove = appText("Remover frase", "Remove phrase", chinese: "移除短语", preferredLanguages: languages)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 TextField(Copy.phrasesTitle(preferredLanguages: languages), text: Binding(

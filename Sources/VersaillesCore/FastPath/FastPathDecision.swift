@@ -150,6 +150,8 @@ public struct FastPathConfig: Sendable, Hashable, Codable {
         "chrome": "Google Chrome",
         "google chrome": "Google Chrome",
         "chyrome": "Google Chrome",
+        "谷歌浏览器": "Google Chrome",
+        "谷歌": "Google Chrome",
         "safari": "Safari",
         "saafari": "Safari",
         "configuracoes": "System Settings",

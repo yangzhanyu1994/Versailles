@@ -39,6 +39,10 @@ public final class ShellModel {
     /// The language the recognizer is asked for (the same one `prewarmVoice` and the invocation use).
     private var voiceLanguage: String { speechLanguage.locale() }
     private(set) var speechLanguage: SpeechLanguage
+    var minicpmSettings = MiniCPMRealtimeSettings()
+    var minicpmHasKey = false
+    var minicpmDiagnostic = ""
+    var minicpmTesting = false
     /// Permissions the person asked for, or went to System Settings for, since the app opened.
     private(set) var askedPermissions: Set<Permission> = []
     @ObservationIgnored var systemAudio = SystemAudioTapPermission.shared
@@ -148,6 +152,7 @@ public final class ShellModel {
             modelListErrors.removeAll()
             await refreshConnectionStatuses()
             recommendation = await flow.evaluateSpeechRecommendation()
+            await refreshMiniCPM()
             await refreshPermissions()
             shortcutDraft = state.globalShortcut
             parakeet.refreshVoiceResidency()
@@ -590,6 +595,19 @@ public final class ShellModel {
         await inspectProviders()
     }
 
+    /// Drops the provider from the saved list. Its Keychain key stays, and a built-in
+    /// preset can be added again from the "+" menu.
+    func removeProvider(_ id: ProviderID) async throws {
+        var proposed = configuration
+        guard proposed.remove(providerID: id) else { return }
+        try await flow.saveProvidersConfiguration(proposed)
+        configuration = proposed
+        connectionErrors[id] = nil
+        modelListErrors[id] = nil
+        await refreshConnectionStatuses()
+        await inspectProviders()
+    }
+
     func save(_ entry: ConfiguredProvider, key: Secret? = nil) async throws {
         // A subscription's reference holds the whole session, never an API key.
         try await save([entry], key: entry.type == .chatGPTSubscription || entry.type == .claudeCodeSubscription ? nil : key)
@@ -744,5 +762,69 @@ public final class ShellModel {
         if build.issues.contains(where: { $0.kind == .missingSecret }) { return .providerKeyMissing(name) }
         if speechEntries.allSatisfy({ !$0.enabled }) { return .providerDisabled(name) }
         return .preparationFailed
+    }
+
+    /// MiniCPM-o 5.5 settings saved for this model, for the app target that cannot see `defaults`.
+    public func loadedMiniCPMSettings() -> MiniCPMRealtimeSettings {
+        MiniCPMRealtimeSettings.load(from: defaults)
+    }
+
+    func refreshMiniCPM() async {
+        minicpmSettings = MiniCPMRealtimeSettings.load(from: defaults)
+        minicpmDiagnostic = MiniCPMRealtimeSettings.loadDiagnostic(from: defaults)
+        minicpmHasKey = ((try? await secrets.secret(for: MiniCPMRealtimeSettings.secretRef)) != nil)
+    }
+
+    func saveMiniCPM(_ settings: MiniCPMRealtimeSettings, key: String) async {
+        do {
+            _ = try settings.validatedEndpoint()
+            settings.save(to: defaults)
+            let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                try await secrets.setSecret(Secret(trimmed), for: MiniCPMRealtimeSettings.secretRef)
+            }
+            await refreshMiniCPM()
+            notice = appText("Ajustes do MiniCPM-o 5.5 salvos.", "MiniCPM-o 5.5 settings saved.", chinese: "已保存 MiniCPM-o 5.5 设置。")
+        } catch {
+            notice = appText("Não foi possível salvar o MiniCPM-o 5.5. Confira o endereço.",
+                             "Couldn't save MiniCPM-o 5.5. Check the endpoint.",
+                             chinese: "无法保存 MiniCPM-o 5.5，请检查服务地址。")
+        }
+    }
+
+    func testMiniCPM() async {
+        minicpmTesting = true
+        defer { minicpmTesting = false }
+        do {
+            guard let key = try await secrets.secret(for: MiniCPMRealtimeSettings.secretRef) else {
+                minicpmDiagnostic = appText("Falta a chave da API.", "The API key is missing.", chinese: "缺少 API 密钥。")
+                MiniCPMRealtimeSettings.saveDiagnostic(minicpmDiagnostic, to: defaults)
+                return
+            }
+            let settings = MiniCPMRealtimeSettings.load(from: defaults)
+            let configuration = MiniCPMRealtimeConfiguration(
+                endpoint: settings.endpoint,
+                mode: settings.mode,
+                apiKey: key,
+                systemPrompt: "Fixture connection check.",
+                generateAudio: false,
+                maxSliceNums: settings.maxSliceNums
+            )
+            let result = await MiniCPMRealtimeProbe.test(configuration: configuration)
+            minicpmDiagnostic = result.ok
+                ? appText("Conectado. Sessão \(result.sessionID).", "Connected. Session \(result.sessionID).",
+                          chinese: "已连接。会话 \(result.sessionID)。")
+                : appText("Falha na conexão: \(result.message)", "Connection failed: \(result.message)",
+                          chinese: "连接失败：\(result.message)")
+            MiniCPMRealtimeSettings.saveDiagnostic(minicpmDiagnostic, to: defaults)
+        } catch {
+            minicpmDiagnostic = appText("Falha na conexão.", "Connection failed.", chinese: "连接失败。")
+            MiniCPMRealtimeSettings.saveDiagnostic(minicpmDiagnostic, to: defaults)
+        }
+    }
+
+    func clearMiniCPMKey() async {
+        try? await secrets.removeSecret(for: MiniCPMRealtimeSettings.secretRef)
+        await refreshMiniCPM()
     }
 }

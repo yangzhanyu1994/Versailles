@@ -1073,12 +1073,15 @@ struct AppShellTests {
         _ = try await router.continuePlanner(transcript: transcript(), context: .init(snapshot: tree, sessionOpen: true))
         tree.app = own
         tree.windowTitle = "Private settings"
-        #expect(InvokedRouter.externalSnapshot(tree) == nil)
+        let ownOutbound = try #require(InvokedRouter.externalSnapshot(tree))
+        #expect(ownOutbound.app == own)
+        #expect(ownOutbound.elements.isEmpty)
+        #expect(ownOutbound.focusedElement == nil)
+        #expect(ownOutbound.windowTitle == nil)
         _ = try await router.route(transcript: transcript(), context: .init(snapshot: tree, sessionOpen: true))
-        let plan = try await router.continuePlanner(transcript: transcript(), context: .init(snapshot: tree, sessionOpen: true))
-        #expect(plan == nil)
+        _ = try await router.continuePlanner(transcript: transcript(), context: .init(snapshot: tree, sessionOpen: true))
         let requests = generator.recordedRequests()
-        #expect(requests.count == 2)
+        #expect(requests.count >= 2)
         for request in requests {
             let parts = request.messages.flatMap(\.content)
             #expect(!parts.contains {

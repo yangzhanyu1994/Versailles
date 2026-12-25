@@ -173,7 +173,7 @@ struct ShellView: View {
                             (.shortcut, appText("Atalho", "Shortcut", chinese: "快捷键")), (.actions, appText("Ações", "Actions", chinese: "操作")),
                             (.confirmations, ConfirmationPreferencesStrings.tabTitle(locale: confirmationLocale)),
                             (.appearance, appText("Aparência", "Appearance", chinese: "外观")), (.permissions, appText("Permissões", "Permissions", chinese: "权限")),
-                            (.privacy, FailureCopy().text("Privacidade", "Privacy")),
+                            (.privacy, FailureCopy().text("Privacidade", "Privacy", chinese: "隐私")),
                             (.general, appText("Geral", "General", chinese: "通用"))],
                   selection: Binding { scene.tab } set: { scene.tab = $0 }).padding(20)
             .disabled(model.busy).onChange(of: tab) { model.notice = nil }
@@ -301,6 +301,7 @@ struct ShellView: View {
                                           voice: model.state.skippedSteps.contains(.voice) ? nil : model.state.selectedSpeechEngine)
                             .padding(.top, 8)
                         WakeSettingsView(status: model.wake).padding(.top, 8).id(Self.wakeSection)
+                        MiniCPMRealtimeSettingsView(model: model).padding(.top, 12)
                     }
                 case .providers: ProviderList(model: model, selection: scene.providers, onboarding: onboarding)
                 case .shortcutAndDemo:

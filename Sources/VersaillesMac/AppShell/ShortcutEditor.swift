@@ -76,8 +76,8 @@ struct ShortcutEditor: View {
                 SetupWarning(message: notice)
             }
             Text(recorder.phase == .recording
-                 ? appText("Pressione Esc ou clique de novo para manter o atalho anterior.", "Press Esc or click again to keep the previous shortcut.")
-                 : appText("Combine Option, Command ou Control com uma tecla, ou segure duas modificadoras e solte, como Fn + Control. F1 a F20 servem sozinhas. A mudança é imediata.", "Combine Option, Command, or Control with a key, or hold two modifier keys and release, such as Fn + Control. F1 to F20 work on their own. The change takes effect right away."))
+                 ? appText("Pressione Esc ou clique de novo para manter o atalho anterior.", "Press Esc or click again to keep the previous shortcut.", chinese: "按 Esc 或再点一次可保留原来的快捷键。")
+                 : appText("Combine Option, Command ou Control com uma tecla, ou segure duas modificadoras e solte, como Fn + Control. F1 a F20 servem sozinhas. A mudança é imediata.", "Combine Option, Command, or Control with a key, or hold two modifier keys and release, such as Fn + Control. F1 to F20 work on their own. The change takes effect right away.", chinese: "将 Option、Command 或 Control 与一个按键组合，或按住两个修饰键后松开，例如 Fn + Control。F1 到 F20 可以单独使用。更改会立即生效。"))
                 .font(.callout).foregroundStyle(.primary.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }.dobraSurface()

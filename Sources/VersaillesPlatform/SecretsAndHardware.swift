@@ -44,6 +44,7 @@ public struct EnvironmentSecretStore: SecretStore, Hashable, Sendable {
         case "provider.opencode.apiKey": return "VERSAILLES_OPENCODE_API_KEY"
         case "provider.openai.apiKey": return "OPENAI_API_KEY"
         case "provider.anthropic.apiKey": return "ANTHROPIC_API_KEY"
+        case "provider.minicpm-realtime.apiKey": return "VERSAILLES_MINICPM_API_KEY"
         default: return nil
         }
     }

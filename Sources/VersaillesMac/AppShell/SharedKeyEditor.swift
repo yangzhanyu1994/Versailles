@@ -162,12 +162,12 @@ struct SharedKeyEditor: View {
                         Button(appText("Usar a chave salva", "Use the saved key", chinese: "使用已保存的密钥")) { draft.useAnotherKey(false) }.disabled(model.busy)
                     }
                     Spacer()
-                    Text(appText("A chave só vai para \(service.host).", "The key only goes to \(service.host)."))
+                    Text(appText("A chave só vai para \(service.host).", "The key only goes to \(service.host).", chinese: "密钥只会发送到 \(service.host)。"))
                         .font(.caption).foregroundStyle(Color.setupSecondary)
                 }
             } else {
                 HStack {
-                    Text(appText("Usa a chave do \(service.displayName) que já está salva.", "Uses the \(service.displayName) key that is already saved."))
+                    Text(appText("Usa a chave do \(service.displayName) que já está salva.", "Uses the \(service.displayName) key that is already saved.", chinese: "使用已保存的 \(service.displayName) 密钥。"))
                         .font(.callout).foregroundStyle(Color.setupSecondary)
                     Spacer()
                     Button(appText("Usar outra chave", "Use Another Key", chinese: "使用其他密钥")) { draft.useAnotherKey(true) }.disabled(model.busy)
@@ -209,10 +209,10 @@ struct SharedKeyEditor: View {
     private var planNote: String {
         if draft.planIsByHand { return appText("Escolhido por você.", "Chosen by you.", chinese: "由你选择。") }
         guard draft.found else {
-            return appText("O Versailles descobre ao testar ou salvar a chave.", "Versailles finds out when it tests or saves the key.")
+            return appText("O Versailles descobre ao testar ou salvar a chave.", "Versailles finds out when it tests or saves the key.", chinese: "Versailles 会在测试或保存密钥时确认。")
         }
-        return draft.plan == .go ? appText("Esta chave tem o plano Go.", "This key has the Go plan.")
-            : appText("Esta chave usa o saldo da API.", "This key uses the API balance.")
+        return draft.plan == .go ? appText("Esta chave tem o plano Go.", "This key has the Go plan.", chinese: "此密钥使用 Go 套餐。")
+            : appText("Esta chave usa o saldo da API.", "This key uses the API balance.", chinese: "此密钥使用 API 余额。")
     }
 
     private func name(for use: SharedKeyService.Use) -> Binding<String> {
@@ -224,7 +224,7 @@ struct SharedKeyEditor: View {
 
 extension OpenCodePlan {
     var title: String {
-        self == .go ? appText("Plano Go", "Go Plan") : appText("Saldo da API", "API Balance", chinese: "API 余额")
+        self == .go ? appText("Plano Go", "Go Plan", chinese: "Go 套餐") : appText("Saldo da API", "API Balance", chinese: "API 余额")
     }
 }
 
@@ -254,13 +254,13 @@ struct SharedKeyNotes: View {
         if let service = entry.sharedKeyService, let use = SharedKeyService.Use.allCases.first(where: { $0.group == entry.functionGroup }) {
             let other = use.other
             if model.configuration.missingUses(of: service).contains(other) {
-                Button(other == .decision ? appText("Usar esta chave também para decidir", "Use this key for deciding too")
-                    : appText("Usar esta chave também para escrever", "Use this key for writing too")) {
+                Button(other == .decision ? appText("Usar esta chave também para decidir", "Use this key for deciding too", chinese: "也用此密钥决策")
+                    : appText("Usar esta chave também para escrever", "Use this key for writing too", chinese: "也用此密钥写作")) {
                     model.perform { try await model.turnOn(other, of: service, withKeyOf: entry) }
                 }
             } else {
-                Text(other == .decision ? appText("A mesma chave também serve para decidir.", "The same key also works for deciding.")
-                    : appText("A mesma chave também serve para escrever.", "The same key also works for writing."))
+                Text(other == .decision ? appText("A mesma chave também serve para decidir.", "The same key also works for deciding.", chinese: "同一密钥也可用于决策。")
+                    : appText("A mesma chave também serve para escrever.", "The same key also works for writing.", chinese: "同一密钥也可用于写作。"))
                     .font(.caption).foregroundStyle(Color.setupSecondary)
             }
         }
@@ -278,15 +278,15 @@ struct UnsuitableModel: Error {
     var message: String {
         guard let model else {
             return group == .decision
-                ? appText("Esta conta do OpenCode não tem nenhum modelo de decisão ligado. Ligue um em opencode.ai/console ou desligue “Usar para decidir”.", "This OpenCode account has no decision model turned on. Turn one on at opencode.ai/console or turn off “Use for deciding”.")
-                : appText("Esta conta do OpenCode não tem nenhum modelo de texto que o Versailles saiba usar. Ligue um em opencode.ai/console ou desligue “Usar para escrever”.", "This OpenCode account has no text model that Versailles can use. Turn one on at opencode.ai/console or turn off “Use for writing”.")
+                ? appText("Esta conta do OpenCode não tem nenhum modelo de decisão ligado. Ligue um em opencode.ai/console ou desligue “Usar para decidir”.", "This OpenCode account has no decision model turned on. Turn one on at opencode.ai/console or turn off “Use for deciding”.", chinese: "这个 OpenCode 账户没有开启决策模型。请在 opencode.ai/console 开启一个，或关闭“用于决策”。")
+                : appText("Esta conta do OpenCode não tem nenhum modelo de texto que o Versailles saiba usar. Ligue um em opencode.ai/console ou desligue “Usar para escrever”.", "This OpenCode account has no text model that Versailles can use. Turn one on at opencode.ai/console or turn off “Use for writing”.", chinese: "这个 OpenCode 账户没有 Versailles 可用的文本模型。请在 opencode.ai/console 开启一个，或关闭“用于写作”。")
         }
         if plan == .go {
-            return appText("O modelo \(model) não está ligado no plano Go desta conta. Ligue-o em opencode.ai/console ou escolha um da lista.", "The model \(model) isn't turned on in this account's Go plan. Turn it on at opencode.ai/console or choose one from the list.")
+            return appText("O modelo \(model) não está ligado no plano Go desta conta. Ligue-o em opencode.ai/console ou escolha um da lista.", "The model \(model) isn't turned on in this account's Go plan. Turn it on at opencode.ai/console or choose one from the list.", chinese: "模型 \(model) 未在此账户的 Go 套餐中开启。请在 opencode.ai/console 开启，或从列表中另选一个。")
         }
         return group == .decision
-            ? appText("O modelo \(model) não serve para decidir. Escolha um da lista.", "The model \(model) doesn't work for deciding. Choose one from the list.")
-            : appText("O modelo \(model) não funciona no Versailles. Escolha um da lista.", "The model \(model) doesn't work in Versailles. Choose one from the list.")
+            ? appText("O modelo \(model) não serve para decidir. Escolha um da lista.", "The model \(model) doesn't work for deciding. Choose one from the list.", chinese: "模型 \(model) 不能用于决策。请从列表中另选一个。")
+            : appText("O modelo \(model) não funciona no Versailles. Escolha um da lista.", "The model \(model) doesn't work in Versailles. Choose one from the list.", chinese: "模型 \(model) 不能在 Versailles 中使用。请从列表中另选一个。")
     }
 }
 

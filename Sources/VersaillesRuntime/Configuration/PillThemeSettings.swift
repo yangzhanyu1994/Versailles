@@ -21,9 +21,9 @@ public enum PillTheme: String, CaseIterable, Codable, Hashable, Sendable {
     /// Brief description shown in Settings, in the person's language.
     public var summaryPtBR: String {
         switch self {
-        case .liquidGlass: appText("Transparente, igual ao vidro da tela inicial (padrão).", "Transparent, like the glass on the welcome screen (default).")
+        case .liquidGlass: appText("Transparente, igual ao vidro da tela inicial (padrão).", "Transparent, like the glass on the welcome screen (default).", chinese: "透明，与欢迎页的玻璃效果相同（默认）。")
         case .dark: appText("Azul-escuro clássico.", "Classic dark blue.", chinese: "经典深蓝色。")
-        case .light: appText("Claro suave, com transparência discreta.", "Soft and light, with subtle transparency.")
+        case .light: appText("Claro suave, com transparência discreta.", "Soft and light, with subtle transparency.", chinese: "柔和浅色，带轻微透明。")
         }
     }
 }

@@ -45,10 +45,12 @@ enum DecisionKeyHelp {
         case .key:
             appText("Para entender pedidos, o Versailles precisa de uma chave do Jev, Gemini, OpenCode ou QuebraGalho. Sem ela, só comandos simples funcionam, como “abre o Notas”.",
                     "To understand requests, Versailles needs a key from Jev, Gemini, OpenCode, or QuebraGalho. Without one, only simple commands work, like “open Notes”.",
+                    chinese: "要理解请求，Versailles 需要 Jev、Gemini、OpenCode 或 QuebraGalho 的密钥。没有密钥时，只能使用“打开备忘录”这类简单指令。",
                     preferredLanguages: preferredLanguages)
         case .keyBesideText:
             appText("Um modelo de texto sozinho não basta: falta a chave de decisão, do Jev, Gemini, OpenCode ou QuebraGalho.",
                     "A text model alone is not enough: the decision key, from Jev, Gemini, OpenCode, or QuebraGalho, is missing.",
+                    chinese: "只有文本模型还不够：还缺少 Jev、Gemini、OpenCode 或 QuebraGalho 的决策密钥。",
                     preferredLanguages: preferredLanguages)
         }
     }
@@ -56,6 +58,7 @@ enum DecisionKeyHelp {
     static func geminiFreeTier(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
         appText("O Gemini tem nível grátis. Nele, o Google pode usar o que você envia, inclusive imagens da tela, para melhorar os produtos dele.",
                 "Gemini has a free tier. On it, Google may use what you send, including screen images, to improve its products.",
+                chinese: "Gemini 有免费档。使用免费档时，Google 可能会用你发送的内容（包括屏幕图像）来改进其产品。",
                 preferredLanguages: preferredLanguages)
     }
 }
@@ -71,15 +74,15 @@ struct DecisionKeyNote: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(DecisionKeyHelp.text(missing)).font(.callout.weight(.medium))
                 if let service = model.writerThatCanDecide {
-                    Button(appText("Usar a chave do \(service.displayName) para decidir", "Use the \(service.displayName) key for deciding")) {
+                    Button(appText("Usar a chave do \(service.displayName) para decidir", "Use the \(service.displayName) key for deciding", chinese: "使用 \(service.displayName) 的密钥进行决策")) {
                         model.perform { try await model.turnOn(.decision, of: service) }
                     }.buttonStyle(SetupButtonStyle(prominent: true))
                 } else if missing == .key {
                     HStack(spacing: 14) {
-                        Text(appText("Conseguir uma chave:", "Get a key:")).font(.callout).foregroundStyle(Color.setupSecondary)
+                        Text(appText("Conseguir uma chave:", "Get a key:", chinese: "获取密钥：")).font(.callout).foregroundStyle(Color.setupSecondary)
                         ForEach(DecisionKeyHelp.sources, id: \.name) { source in
                             ProviderKeyLink(entry: source.entry, title: source.name,
-                                            spokenTitle: appText("Conseguir uma chave do \(source.name)", "Get a \(source.name) key"))
+                                            spokenTitle: appText("Conseguir uma chave do \(source.name)", "Get a \(source.name) key", chinese: "获取 \(source.name) 密钥"))
                         }
                     }
                     Text(DecisionKeyHelp.geminiFreeTier()).font(.caption).foregroundStyle(Color.setupSecondary)
@@ -103,10 +106,10 @@ struct GeminiKeyNotes: View {
         }
         if entry.type == .geminiDecision {
             if model.geminiAlsoWrites {
-                Text(appText("A mesma chave também serve para escrever.", "The same key also works for writing."))
+                Text(appText("A mesma chave também serve para escrever.", "The same key also works for writing.", chinese: "同一密钥也可用于写作。"))
                     .font(.caption).foregroundStyle(Color.setupSecondary)
             } else {
-                Button(appText("Usar esta chave também para escrever", "Use this key for writing too")) {
+                Button(appText("Usar esta chave também para escrever", "Use this key for writing too", chinese: "也用此密钥写作")) {
                     model.perform { try await model.useGeminiForWriting() }
                 }
             }

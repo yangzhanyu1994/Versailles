@@ -29,6 +29,8 @@ public struct RoutingServices: Sendable {
         config.appAliases["calculadora"] = "com.apple.calculator"
         config.appAliases["计算器"] = "com.apple.calculator"
         config.appAliases["calculator"] = "com.apple.calculator"
+        config.appAliases["谷歌浏览器"] = "Google Chrome"
+        config.appAliases["谷歌"] = "Google Chrome"
         // "abre o X": a short name that is no installed app opens the site the browsers' history knows by it. The
         // index refreshes in the background, at most every few minutes; a lookup never waits for it. The first one starts
         // when the app opens, once the setup is finished (`BrowserHistorySites.setupFinished`).
@@ -196,7 +198,17 @@ struct InvokedRouter: TurnRouter, InvocationFastPathProviding, DirectTextWriting
     static func externalSnapshot(_ source: AccessibilitySnapshot?,
                                  metadata: ObservationMetadata? = nil) -> AccessibilitySnapshot? {
         let identity = ShellIdentity.agent
-        guard var snapshot = source, !identity.matches(snapshot.app) else { return nil }
+        guard var snapshot = source else { return nil }
+        // Closing Settings leaves Versailles frontmost with an empty own-app tree. Returning nil
+        // made the planner refuse the turn in a few milliseconds ("no window to read"), so a
+        // desktop request never ran. Keep the empty snapshot: own controls stay out, and the
+        // picture (own windows already excluded) can still be planned from.
+        if identity.matches(snapshot.app) {
+            snapshot.elements = []
+            snapshot.focusedElement = nil
+            snapshot.windowTitle = nil
+            return snapshot
+        }
         var removed = Set(snapshot.elements.filter { identity.matches($0.app) }.map(\.id))
         if !removed.isEmpty {
             var children: [ElementID: [ElementID]] = [:]
@@ -325,6 +337,7 @@ public enum CalculatorDemoResult: Sendable {
 /// Concrete platform ports are supplied at the executable boundary or by TestSupport.
 public struct SessionAssembly: Sendable {
     public let observer: any Observer
+    public let screen: any ScreenSource
     public let screenObserver: ScreenObserver?
     public var detailedObserver: (any DetailedObserver)? { observer as? any DetailedObserver }
     public let input: any InputDriver
@@ -369,6 +382,7 @@ public struct SessionAssembly: Sendable {
         self.confirmationPreferences = confirmationPreferences
         let selected = observer ?? ScreenObserver(accessibilityReader: accessibility, screenSource: screen,
             configuration: Self.observation)
+        self.screen = screen
         self.observer = selected
         self.screenObserver = selected as? ScreenObserver
         self.accessibility = accessibility

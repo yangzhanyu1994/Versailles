@@ -407,23 +407,9 @@ final class ProviderReorderCoordinator {
 }
 
 private extension ProviderGroupSection {
-    var localizedTitle: String {
-        if SpokenMessages.isPortuguese() { return title }
-        switch group {
-        case .decision: return "Decision"
-        case .text: return "Text"
-        case .voice: return "Voice"
-        }
-    }
+    var localizedTitle: String { group.titlePtBR }
 
-    var localizedExplanation: String {
-        if SpokenMessages.isPortuguese() { return explanation }
-        switch group {
-        case .decision: return "Understands your request, looks at the screen and decides what to do next."
-        case .text: return "Generates text for multi-step requests, such as writing and replying."
-        case .voice: return "Converts speech to text and text to speech."
-        }
-    }
+    var localizedExplanation: String { group.explanationPtBR }
 }
 
 struct ProviderList: View {
@@ -456,8 +442,7 @@ struct ProviderList: View {
     private var sections: [ProviderGroupSection] { model.providerSections }
 
     var body: some View {
-        let pt = SpokenMessages.isPortuguese()
-        let addTitle = pt ? "Adicionar provedor" : "Add provider"
+        let addTitle = appText("Adicionar provedor", "Add provider", chinese: "添加服务商")
         HStack {
             SetupTabs(options: sections.map { ($0.group, $0.localizedTitle) }, selection: $selection.group)
             Spacer()
@@ -487,13 +472,22 @@ struct ProviderList: View {
                 Text(section.localizedExplanation).font(.callout).foregroundStyle(Color.setupSecondary)
             }
             DecisionKeyNote(model: model, selection: selection)
+            if selection.group == .voice, model.minicpmSettings.enabled {
+                Text(appText("O MiniCPM-o 5.5 em tempo real está em uso. Os provedores de voz abaixo não conduzem essa conversa.",
+                             "MiniCPM-o 5.5 realtime is in use. The voice providers below do not run that conversation.",
+                             chinese: "MiniCPM-o 5.5 全双工当前使用中。下面的语音服务商不会用于这次实时对话。"))
+                    .font(.callout)
+                    .foregroundStyle(Color.setupSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if model.state.currentStep == .completed && selection.group == .decision {
                 Toggle(appText("Usar só o modo local, sem internet", "Use only local mode, no internet", chinese: "仅使用本地模式，不联网"), isOn: Binding(
                     get: { model.state.fastPathOnlyMode },
                     set: { local in model.perform { try await model.flow.setFastPathOnlyMode(local) } }
                 )).disabled(model.state.fastPathOnlyMode && !model.state.configuredDecisionKeyPresent)
                 Text(appText("Comandos simples, como abrir um app ou rolar a página, funcionam. Pedidos que precisam de um modelo, não. A transcrição e a voz são escolhidas à parte.",
-                             "Simple commands, like opening an app or scrolling the page, work. Requests that need a model don't. Transcription and voice are chosen separately."))
+                             "Simple commands, like opening an app or scrolling the page, work. Requests that need a model don't. Transcription and voice are chosen separately.",
+                             chinese: "打开应用、滚动页面这类简单指令仍可使用。需要模型的请求不行。转写和语音需另行选择。"))
                     .font(.caption).foregroundStyle(Color.setupSecondary).fixedSize(horizontal: false, vertical: true)
             }
             if let custom = selection.custom {
@@ -533,14 +527,16 @@ struct ProviderList: View {
                     value: entries.map(\.provider.id)
                 )
                 if section.entries.count > 1 {
-                    Text(pt ? "Arraste pela alça ou use as setas para ordenar as reservas."
-                         : "Drag the handle or use the arrow keys to reorder backups.")
+                    Text(appText("Arraste pela alça ou use as setas para ordenar as reservas.",
+                                 "Drag the handle or use the arrow keys to reorder backups.",
+                                 chinese: "拖动手柄或使用方向键调整备用顺序。"))
                         .font(.caption).foregroundStyle(Color.setupSecondary)
                 }
             }
             if !onboarding {
-                Text(pt ? "Provedores de decisão e geração podem receber seu comando, textos e imagens da tela."
-                     : "Decision and text providers may receive your command, text and images from your screen.")
+                Text(appText("Provedores de decisão e geração podem receber seu comando, textos e imagens da tela.",
+                             "Decision and text providers may receive your command, text and images from your screen.",
+                             chinese: "决策和文本服务商可能会收到你的指令、文字和屏幕截图。"))
                     .font(.callout).foregroundStyle(Color.setupSecondary)
             }
         }
@@ -574,6 +570,48 @@ struct NewProviderMenu: View {
     }
 }
 
+/// Presentation-only labels for a provider row. Does not change which provider runs.
+enum ProviderRowLabels {
+    static func enabledLabel(_ enabled: Bool) -> String {
+        enabled
+            ? appText("Ativado", "Enabled", chinese: "已启用")
+            : appText("Desativado", "Disabled", chinese: "已停用")
+    }
+
+    static func activeLabel() -> String {
+        appText("Em uso", "In use", chinese: "当前使用中")
+    }
+
+    static func roleLabel(index: Int) -> String {
+        index == 0
+            ? appText("Principal", "Primary", chinese: "主用")
+            : appText("Reserva \(index)", "Backup \(index)", chinese: "备用 \(index)")
+    }
+}
+
+private struct ProviderStatePill: View {
+    let enabled: Bool
+    let active: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(ProviderRowLabels.enabledLabel(enabled))
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background((enabled ? Color.green : Color.secondary).opacity(0.16), in: Capsule())
+            if active {
+                Text(ProviderRowLabels.activeLabel())
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.setupAccent.opacity(0.18), in: Capsule())
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct ProviderBadge: View {
     let model: ShellModel
     let entry: ConfiguredProvider
@@ -585,9 +623,8 @@ struct ProviderBadge: View {
 
     private var placeholder: String? {
         if entry.type == .claudeCodeSubscription {
-            let pt = SpokenMessages.isPortuguese()
-            guard entry.enabled else { return pt ? "Desativado" : "Disabled" }
-            return ClaudeCodeLabels.status(model.claudeState, portuguese: pt)
+            guard entry.enabled else { return appText("Desativado", "Disabled", chinese: "已停用") }
+            return ClaudeCodeLabels.status(model.claudeState)
         }
         guard entry.enabled else { return appText("Desativado", "Disabled", chinese: "已停用") }
         let subscription = entry.type == .chatGPTSubscription
@@ -692,11 +729,21 @@ private struct ProviderRow: View {
         let entry = item.provider
         let name = providerName
         let claude = entry.type == .claudeCodeSubscription
-        let english = !SpokenMessages.isPortuguese()
-        let configure = english ? "Configure" : "Configurar"
+        let configure = appText("Configurar", "Configure", chinese: "配置")
         let modelName = claude ? ClaudeCodeLabels.model(entry.model) : entry.model
+        let unavailable = ProviderRowPresentation.unavailableIDs(
+            issues: model.issues,
+            chatGPTConnected: model.chatGPT.isConnected,
+            chatGPTPending: model.chatGPT.phase == .waiting || model.chatGPT.phase == .loading,
+            claudeCodeReady: model.claudeState == .ready,
+            providers: section.entries.map(\.provider)
+        )
+        let active = ProviderRowPresentation.isActive(
+            entry, in: section, minicpmVoiceActive: model.minicpmSettings.enabled, unavailableIDs: unavailable)
         let listingError = model.modelListErrors[entry.id]
         let connectionError = entry.enabled ? model.connectionError(for: entry.id) : nil
+        let voiceIssue = section.group == .voice && model.issues.contains { $0.providerID == entry.id }
+        let showBadge = section.group != .voice || voiceIssue
         let showAccountBelow = entry.type == .chatGPTSubscription && listingError == nil && connectionError == nil
         let offsetY = reorder.offsetY(for: entry.id, at: rowIndex)
         let lift = reorder.liftProgress(for: entry.id)
@@ -713,13 +760,14 @@ private struct ProviderRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(name).font(.headline).lineLimit(1).help(name)
-                            let role = visualIndex == 0 ? (english ? "Primary" : "Principal")
-                                : (english ? "Backup \(visualIndex)" : "Reserva \(visualIndex)")
-                            Text(role + " · " + modelName)
+                            HStack(spacing: 6) {
+                                Text(name).font(.headline).lineLimit(1).help(name)
+                                ProviderStatePill(enabled: entry.enabled, active: active)
+                            }
+                            Text(ProviderRowLabels.roleLabel(index: visualIndex) + " · " + modelName)
                                 .font(.callout).foregroundStyle(Color.setupSecondary).lineLimit(1)
                         }.frame(maxWidth: .infinity, alignment: .leading)
-                        if !showAccountBelow {
+                        if !showAccountBelow, showBadge {
                             ProviderBadge(model: model, entry: entry)
                                 .frame(maxWidth: entry.type == .chatGPTSubscription ? 135 : nil, alignment: .trailing)
                         }
@@ -735,6 +783,7 @@ private struct ProviderRow: View {
                 }
             }
             .frame(height: ProviderReorderMath.rowHeight)
+            .opacity(entry.enabled ? 1 : 0.55)
             Divider()
                 .opacity(max(0, 1 - lift))
         }
@@ -862,10 +911,15 @@ private struct ProviderEditor: View {
                 Button(action: done) { Label(appText("Lista", "List", chinese: "列表"), systemImage: "arrow.left").labelStyle(DobraLabel()) }
                 Text(entry.displayName ?? entry.type.defaultDisplayName).font(.headline)
                 Spacer()
-                Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: $fields.entry.enabled)
+                ProviderStatePill(enabled: entry.enabled, active: false)
+                Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: Binding(
+                    get: { draft.entry.enabled },
+                    set: { draft.persistEnabled($0, model: model) }
+                )).disabled(model.busy)
             }
             if fields.key.isEmpty && entry == fields.original {
-                if entry.type != .chatGPTSubscription {
+                if entry.type != .chatGPTSubscription,
+                   entry.functionGroup != .voice || model.issues.contains(where: { $0.providerID == entry.id }) {
                     ProviderBadge(model: model, entry: entry)
                 }
                 if entry.enabled, let error = model.connectionError(for: entry.id) {
@@ -929,6 +983,13 @@ private struct ProviderEditor: View {
             if entry.needsPaidTest {
                 realCall(entry)
             }
+            Button(appText("Remover", "Remove", chinese: "移除")) {
+                model.perform {
+                    try await model.removeProvider(entry.id)
+                    done()
+                }
+            }
+            .disabled(model.busy)
         }.dobraSurface().onDisappear { draft.key = "" }
     }
 
@@ -948,7 +1009,7 @@ private struct ProviderEditor: View {
 final class ProviderDraft {
     enum Operation { case save, test, paidJev }
 
-    let original: ConfiguredProvider
+    var original: ConfiguredProvider
     var entry: ConfiguredProvider
     var key = ""
 
@@ -959,6 +1020,25 @@ final class ProviderDraft {
 
     var draftKey: Secret? {
         entry.type == .chatGPTSubscription || key.isEmpty ? nil : Secret(key)
+    }
+
+    /// Saves only the enabled flag so leaving with List keeps the toggle, without
+    /// writing an unsaved key or other draft fields.
+    func persistEnabled(_ enabled: Bool, model: ShellModel) {
+        guard model.ready, !model.busy else { return }
+        let previous = entry.enabled
+        entry.enabled = enabled
+        var saved = original
+        saved.enabled = enabled
+        model.perform { [self] in
+            do {
+                try await model.save(saved)
+                original.enabled = enabled
+            } catch {
+                entry.enabled = previous
+                throw error
+            }
+        }
     }
 
     func submit(_ operation: Operation, model: ShellModel, done: @escaping () -> Void) {

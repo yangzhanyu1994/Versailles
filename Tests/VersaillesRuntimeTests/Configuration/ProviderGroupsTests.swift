@@ -246,6 +246,27 @@ struct ProviderGroupsTests {
         #expect(config.providers.count == ProvidersConfiguration.defaults.providers.count)
     }
 
+    @Test func removedBuiltInProviderStaysRemovedAfterReloadAndCanBeAddedBack() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("versailles-remove-provider-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = ConfigurationStore(fileURL: directory.appendingPathComponent("providers.json"))
+
+        var config = ProvidersConfiguration.defaults
+        let removed = config.remove(providerID: ProviderID(rawValue: "ollama"))
+        #expect(removed)
+        try store.save(config)
+
+        var loaded = try #require(try store.loadIfPresent())
+        #expect(!loaded.providers.contains { $0.id.rawValue == "ollama" })
+        #expect(loaded.providers.contains { $0.id.rawValue == "jev" })
+        #expect(loaded.providers.contains { $0.id.rawValue == "anthropic" })
+
+        try loaded.add(.ollama())
+        #expect(loaded.providers.contains { $0.id.rawValue == "ollama" })
+    }
+
     @Test func invalidCompatibleAdditionsAreRejectedWithoutEchoingValues() {
         var config = ProvidersConfiguration(providers: [])
         // Plain HTTP off-loopback must be refused by the same validator as presets.

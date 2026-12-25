@@ -32,7 +32,7 @@ extension ShellModel {
             claudeCode.acceptRisk()
             claudeState = nil
         }
-        notice = SpokenMessages.isPortuguese() ? "Ajustes do provedor salvos." : "Provider settings saved."
+        notice = appText("Ajustes do provedor salvos.", "Provider settings saved.", chinese: "服务商设置已保存。")
     }
 }
 
@@ -46,13 +46,13 @@ enum ClaudeCodeLabels {
         }
     }
 
-    static func status(_ state: ClaudeCodeSubscriptionModel.State?, portuguese pt: Bool) -> String {
+    static func status(_ state: ClaudeCodeSubscriptionModel.State?) -> String {
         switch state {
-        case .riskNotAccepted: pt ? "Aceite pendente" : "Consent required"
-        case .notInstalled: pt ? "Não instalado" : "Not installed"
-        case .notSignedIn: pt ? "Não conectado" : "Signed out"
-        case .ready: pt ? "Pronto" : "Ready"
-        case nil: pt ? "Verificando…" : "Checking…"
+        case .riskNotAccepted: appText("Aceite pendente", "Consent required", chinese: "需要同意")
+        case .notInstalled: appText("Não instalado", "Not installed", chinese: "未安装")
+        case .notSignedIn: appText("Não conectado", "Signed out", chinese: "未登录")
+        case .ready: appText("Pronto", "Ready", chinese: "就绪")
+        case nil: appText("Verificando…", "Checking…", chinese: "正在检查…")
         }
     }
 }
@@ -89,17 +89,16 @@ struct ClaudeCodeEditor: View {
     @State private var result: ClaudeCodeSubscriptionModel.TestResult?
     @Environment(\.colorScheme) private var scheme
 
-    private var pt: Bool { SpokenMessages.isPortuguese() }
     private var active: Bool { entry?.enabled == true && model.claudeState != .riskNotAccepted }
     private var selected: String { entry?.model ?? ConfiguredProvider.defaultClaudeCodeModel }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Button(action: { done(nil) }) { Label(pt ? "Lista" : "List", systemImage: "arrow.left").labelStyle(DobraLabel()) }
+                Button(action: { done(nil) }) { Label(appText("Lista", "List", chinese: "列表"), systemImage: "arrow.left").labelStyle(DobraLabel()) }
                 Text(NewProvider.claudeCode.title).font(.headline)
                 Spacer()
-                Toggle(pt ? "Ativo" : "Enabled", isOn: Binding(get: { active }, set: { on in
+                Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: Binding(get: { active }, set: { on in
                     if on { showingNotice = true }
                     else { save(enabled: false) }
                 })).disabled(testing)
@@ -108,22 +107,22 @@ struct ClaudeCodeEditor: View {
                 connection
             } else {
                 SetupWarning(message: ClaudeCodeSubscriptionModel.message(for: .riskNotAccepted) ?? "")
-                Button(pt ? "Ver aviso" : "View notice") { showingNotice = true }
+                Button(appText("Ver aviso", "View notice", chinese: "查看说明")) { showingNotice = true }
             }
             SetupTabs(options: ClaudeCodeSubscriptionModel.suggestedModels.map { ($0, ClaudeCodeLabels.model($0)) },
                       selection: Binding(get: { selected }, set: { save(enabled: true, name: $0) }))
-                .accessibilityLabel(pt ? "Modelo" : "Model")
+                .accessibilityLabel(appText("Modelo", "Model", chinese: "模型"))
                 .disabled(!active || testing)
             if active {
                 HStack {
-                    Button(OnboardingStrings.testConnectionLabel(locale: pt ? .ptBR : .en)) { testing = true }
+                    Button(OnboardingStrings.testConnectionLabel(locale: .system())) { testing = true }
                         .buttonStyle(SetupButtonStyle(prominent: true))
                         .disabled(testing || model.claudeState == nil)
                     Spacer()
-                    Button(pt ? "Ver aviso de novo" : "View notice again") { showingNotice = true }
+                    Button(appText("Ver aviso de novo", "View notice again", chinese: "再次查看说明")) { showingNotice = true }
                         .font(.callout).buttonStyle(.plain).foregroundStyle(Color.setupAccent)
                 }
-                Text(pt ? "O teste usa o limite do seu plano." : "The test counts toward your plan’s usage limit.")
+                Text(appText("O teste usa o limite do seu plano.", "The test counts toward your plan’s usage limit.", chinese: "测试会占用你套餐的用量额度。"))
                     .font(.caption).foregroundStyle(Color.setupSecondary)
             }
         }
@@ -154,15 +153,15 @@ struct ClaudeCodeEditor: View {
         if testing || model.claudeState == nil {
             HStack {
                 MareProgress().accessibilityHidden(true)
-                Text(testing ? (pt ? "Testando conexão…" : "Testing connection…")
-                     : ClaudeCodeLabels.status(nil, portuguese: pt))
+                Text(testing ? appText("Testando conexão…", "Testing connection…", chinese: "正在测试连接…")
+                     : ClaudeCodeLabels.status(nil))
             }
         } else if let result, !result.isSuccess {
             SetupWarning(message: result.message)
         } else if let state = model.claudeState, let message = ClaudeCodeSubscriptionModel.message(for: state) {
             SetupWarning(message: message)
         } else {
-            Label(result?.message ?? ClaudeCodeLabels.status(.ready, portuguese: pt), systemImage: "checkmark.circle.fill")
+            Label(result?.message ?? ClaudeCodeLabels.status(.ready), systemImage: "checkmark.circle.fill")
                 .labelStyle(DobraLabel()).font(.callout.weight(.medium))
                 .foregroundStyle(Color(dobra: scheme == .dark ? 0x63e4a4 : 0x087542))
         }

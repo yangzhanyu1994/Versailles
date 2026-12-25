@@ -19,6 +19,9 @@ struct ChineseCommandsTests {
             #expect(decision(phrase).actions == [.openApplication(name: "com.apple.calculator")])
         }
         #expect(decision("请打开 Example").actions == [.openApplication(name: "example.app")])
+        #expect(decision("帮我打开谷歌浏览器").actions == [.openApplication(name: "Google Chrome")])
+        #expect(decision("打开谷歌浏览器").actions == [.openApplication(name: "Google Chrome")])
+        #expect(decision("别打开谷歌浏览器").actions.isEmpty)
         #expect(decision("停一下").stop)
         for phrase in ["别打开计算器", "不要打开计算器", "打开计算器再付款", "输入停一下", "他说打开计算器"] {
             #expect(decision(phrase).actions.isEmpty)

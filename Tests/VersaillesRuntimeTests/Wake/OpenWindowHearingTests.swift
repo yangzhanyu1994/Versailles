@@ -174,6 +174,8 @@ struct WakeVoiceTestTests {
         #expect(!silent.isStillWaiting && silent.isTooLow)
         #expect(WakeSettingsText.noVoiceYet(preferredLanguages: ["pt-BR"]) == "Ainda não ouvi sua voz.")
         #expect(WakeSettingsText.noVoiceYet(preferredLanguages: ["en"]) == "I haven't heard your voice yet.")
+        #expect(WakeSettingsText.noVoiceYet(preferredLanguages: ["zh-Hans"]) == "还没有听到你的声音。")
+        #expect(WakeSettingsText.title(preferredLanguages: ["zh-Hans"]) == "语音唤醒")
     }
 
     /// A surname said once is somebody's name.

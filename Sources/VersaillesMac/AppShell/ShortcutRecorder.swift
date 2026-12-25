@@ -24,16 +24,16 @@ enum ShortcutRules {
 
         var message: String {
             switch self {
-            case .needsModifier: appText("Use Command, Option ou Control com uma tecla, ou duas modificadoras juntas, como Fn + Control. Só F1 a F20 servem sozinhas.", "Use Command, Option, or Control with a key, or two modifier keys together, such as Fn + Control. Only F1 to F20 work on their own.")
-            case .fnNeedsModifiers: appText("O Fn só funciona junto de outras modificadoras, como Fn + Control.", "Fn only works together with other modifier keys, such as Fn + Control.")
-            case .reserved: appText("Esse atalho é reservado pelo macOS. Escolha outro.", "macOS reserves that shortcut. Choose another.")
-            case .unsupportedKey: appText("Essa tecla não funciona em atalhos. Tente outra.", "That key doesn't work in shortcuts. Try another.")
-            case .invalid: appText("Esse atalho não é válido. Tente outro.", "That shortcut isn't valid. Try another.")
-            case .inUse: appText("Esse atalho já está em uso por outro app", "Another app is already using that shortcut")
-            case .takenElsewhere: appText("O macOS ou outro app já usa essa combinação. Escolha outra.", "macOS or another app already uses that combination. Choose another.")
-            case .needsInputMonitoring: appText("Esse atalho precisa da permissão \(OnboardingStrings.permissionName(.inputMonitoring)). Libere em Permissões.", "That shortcut needs \(OnboardingStrings.permissionName(.inputMonitoring)). Allow it in Permissions.")
-            case .saveFailed: appText("Não foi possível salvar o atalho. Tente de novo.", "Couldn't save the shortcut. Try again.")
-            case .previousLost: appText("Outro app tomou o atalho anterior. Grave um novo.", "Another app took the previous shortcut. Record a new one.")
+            case .needsModifier: appText("Use Command, Option ou Control com uma tecla, ou duas modificadoras juntas, como Fn + Control. Só F1 a F20 servem sozinhas.", "Use Command, Option, or Control with a key, or two modifier keys together, such as Fn + Control. Only F1 to F20 work on their own.", chinese: "请将 Command、Option 或 Control 与一个按键组合，或同时使用两个修饰键，例如 Fn + Control。只有 F1 到 F20 可以单独使用。")
+            case .fnNeedsModifiers: appText("O Fn só funciona junto de outras modificadoras, como Fn + Control.", "Fn only works together with other modifier keys, such as Fn + Control.", chinese: "Fn 只能与其他修饰键一起使用，例如 Fn + Control。")
+            case .reserved: appText("Esse atalho é reservado pelo macOS. Escolha outro.", "macOS reserves that shortcut. Choose another.", chinese: "该快捷键已被 macOS 保留，请另选一个。")
+            case .unsupportedKey: appText("Essa tecla não funciona em atalhos. Tente outra.", "That key doesn't work in shortcuts. Try another.", chinese: "这个按键不能用于快捷键，请换一个。")
+            case .invalid: appText("Esse atalho não é válido. Tente outro.", "That shortcut isn't valid. Try another.", chinese: "这个快捷键无效，请换一个。")
+            case .inUse: appText("Esse atalho já está em uso por outro app", "Another app is already using that shortcut", chinese: "另一个应用已在使用该快捷键")
+            case .takenElsewhere: appText("O macOS ou outro app já usa essa combinação. Escolha outra.", "macOS or another app already uses that combination. Choose another.", chinese: "macOS 或其他应用已在使用该组合，请另选一个。")
+            case .needsInputMonitoring: appText("Esse atalho precisa da permissão \(OnboardingStrings.permissionName(.inputMonitoring)). Libere em Permissões.", "That shortcut needs \(OnboardingStrings.permissionName(.inputMonitoring)). Allow it in Permissions.", chinese: "该快捷键需要“\(OnboardingStrings.permissionName(.inputMonitoring))”权限。请在“权限”中允许。")
+            case .saveFailed: appText("Não foi possível salvar o atalho. Tente de novo.", "Couldn't save the shortcut. Try again.", chinese: "无法保存快捷键，请重试。")
+            case .previousLost: appText("Outro app tomou o atalho anterior. Grave um novo.", "Another app took the previous shortcut. Record a new one.", chinese: "另一个应用占用了原来的快捷键，请重新录制。")
             }
         }
     }
@@ -160,13 +160,13 @@ enum ShortcutRules {
 /// Texts the recorder button shows and VoiceOver reads. VoiceOver adds "button" between label and hint.
 @MainActor
 enum ShortcutStrings {
-    static let howToUse = appText("Segure para falar, toque para digitar", "Hold to talk, tap to type")
-    static let idleTitle = appText("Clique e pressione o novo atalho", "Click and press the new shortcut")
+    static let howToUse = appText("Segure para falar, toque para digitar", "Hold to talk, tap to type", chinese: "按住说话，轻点输入")
+    static let idleTitle = appText("Clique e pressione o novo atalho", "Click and press the new shortcut", chinese: "点按后按下新的快捷键")
     static let recordingTitle = appText("Pressione as teclas…", "Press the keys…", chinese: "请按下组合键…")
     static let recordingLabel = appText("Gravando atalho", "Recording shortcut", chinese: "正在录制快捷键")
-    static let recordingHint = appText("Pressione as teclas. Esc cancela.", "Press the keys. Esc cancels.")
-    static let idleHint = appText("Clique para gravar um novo", "Click to record a new one")
-    static func idleLabel(current value: String) -> String { appText("Atalho atual: ", "Current shortcut: ") + ShortcutRules.spoken(value) }
+    static let recordingHint = appText("Pressione as teclas. Esc cancela.", "Press the keys. Esc cancels.", chinese: "请按下组合键。Esc 取消。")
+    static let idleHint = appText("Clique para gravar um novo", "Click to record a new one", chinese: "点按以录制新的快捷键")
+    static func idleLabel(current value: String) -> String { appText("Atalho atual: ", "Current shortcut: ", chinese: "当前快捷键：") + ShortcutRules.spoken(value) }
 }
 
 /// Records a shortcut from the keys the person presses.

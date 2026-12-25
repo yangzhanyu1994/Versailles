@@ -323,6 +323,8 @@ public final class ScreenCaptureKitSource: ScreenSource, @unchecked Sendable {
         configuration.scalesToFit = true
         configuration.preservesAspectRatio = true
         configuration.queueDepth = 4
+        // Screenshots are pictures only. Leaving audio on makes ScreenCaptureKit open a device clock.
+        configuration.capturesAudio = false
         return configuration
     }
 
@@ -751,6 +753,7 @@ final class ScreenStreamSession: NSObject, SCStreamDelegate, @unchecked Sendable
         configuration.scalesToFit = true
         configuration.preservesAspectRatio = true
         configuration.queueDepth = 4
+        configuration.capturesAudio = false
         return configuration
     }
 

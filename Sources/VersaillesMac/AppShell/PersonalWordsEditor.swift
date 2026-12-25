@@ -137,39 +137,41 @@ struct PersonalWordsEditor {
 struct PersonalWordsCopy: Equatable, Sendable {
     var preferredLanguages = Locale.preferredLanguages
 
-    private func text(_ portuguese: String, _ english: String) -> String {
-        appText(portuguese, english, preferredLanguages: preferredLanguages)
+    private func text(_ portuguese: String, _ english: String, chinese: String) -> String {
+        appText(portuguese, english, chinese: chinese, preferredLanguages: preferredLanguages)
     }
 
-    var title: String { text("Palavras que você usa", "Words you use") }
+    var title: String { text("Palavras que você usa", "Words you use", chinese: "你常用的词") }
     var detail: String {
         text("Nomes que o Versailles costuma ouvir errado, como GitHub ou um sobrenome. Ficam só neste Mac.",
-             "Names Versailles tends to mishear, like GitHub or a surname. They stay on this Mac.")
+             "Names Versailles tends to mishear, like GitHub or a surname. They stay on this Mac.",
+             chinese: "Versailles 容易听错的名称，例如 GitHub 或姓氏。这些内容只保存在这台 Mac 上。")
     }
     /// Nil when the voice in use reads the list.
     func notice(voice: SpeechEngineOption?, appleVoice: Bool = SpeechRecommendation.appleVoiceIsHere) -> String? {
         if voice == .parakeetLocal { return nil }
         return appleVoice
-            ? text("Esta lista só vale com “Apple + Parakeet”.", "This list only works with “Apple + Parakeet”.")
-            : text("Esta lista só vale com a voz Parakeet.", "This list only works with the Parakeet voice.")
+            ? text("Esta lista só vale com “Apple + Parakeet”.", "This list only works with “Apple + Parakeet”.", chinese: "此列表仅在使用“Apple + Parakeet”时有效。")
+            : text("Esta lista só vale com a voz Parakeet.", "This list only works with the Parakeet voice.", chinese: "此列表仅在使用 Parakeet 语音时有效。")
     }
-    var add: String { text("Adicionar", "Add") }
-    var remove: String { text("Remover", "Remove") }
-    var showLess: String { text("Mostrar menos", "Show Fewer") }
+    var add: String { text("Adicionar", "Add", chinese: "添加") }
+    var remove: String { text("Remover", "Remove", chinese: "移除") }
+    var showLess: String { text("Mostrar menos", "Show Fewer", chinese: "收起") }
 
     func placeholder(isEmpty: Bool, isFull: Bool) -> String {
-        if isFull { return text("Lista cheia", "The list is full") }
-        return isEmpty ? text("Escreva a primeira palavra", "Type the first word") : text("Outra palavra", "Another word")
+        if isFull { return text("Lista cheia", "The list is full", chinese: "列表已满") }
+        return isEmpty ? text("Escreva a primeira palavra", "Type the first word", chinese: "输入第一个词") : text("Outra palavra", "Another word", chinese: "再输入一个词")
     }
 
-    func showAll(_ count: Int) -> String { text("Mostrar todas as \(count)", "Show All \(count)") }
+    func showAll(_ count: Int) -> String { text("Mostrar todas as \(count)", "Show All \(count)", chinese: "显示全部 \(count) 个") }
 
-    func chip(_ word: String) -> String { text("\(word), remover", "\(word), remove") }
-    func removed(_ word: String) -> String { text("\(word), removida", "\(word), removed") }
+    func chip(_ word: String) -> String { text("\(word), remover", "\(word), remove", chinese: "\(word)，移除") }
+    func removed(_ word: String) -> String { text("\(word), removida", "\(word), removed", chinese: "\(word)，已移除") }
 
     func full(refused: Int = 0) -> String {
         leftOut(refused) + text("São até \(PersonalWords.maximumCount) palavras. Tire uma para escrever outra.",
-                                "The limit is \(PersonalWords.maximumCount) words. Remove one to add another.")
+                                "The limit is \(PersonalWords.maximumCount) words. Remove one to add another.",
+                                chinese: "最多 \(PersonalWords.maximumCount) 个词。请先删掉一个再添加。")
     }
 
     func message(_ refusal: PersonalWordsEditor.Refusal) -> String {
@@ -179,31 +181,32 @@ struct PersonalWordsCopy: Equatable, Sendable {
         case .full: return full(refused: refusal.count)
         case .tooLong:
             return others + text("Comprida demais: use até \(PersonalWords.maximumLength) letras.",
-                                 "Too long: use up to \(PersonalWords.maximumLength) letters.")
-        case .noLetter: return others + text("Falta uma letra ou um número.", "It needs a letter or a number.")
+                                 "Too long: use up to \(PersonalWords.maximumLength) letters.",
+                                 chinese: "太长了：最多 \(PersonalWords.maximumLength) 个字符。")
+        case .noLetter: return others + text("Falta uma letra ou um número.", "It needs a letter or a number.", chinese: "需要包含字母或数字。")
         }
     }
 
     private func leftOut(_ count: Int) -> String {
         switch count {
         case 0: ""
-        case 1: text("Uma não entrou. ", "One was left out. ")
-        default: text("\(count) não entraram. ", "\(count) were left out. ")
+        case 1: text("Uma não entrou. ", "One was left out. ", chinese: "有一个没有加入。")
+        default: text("\(count) não entraram. ", "\(count) were left out. ", chinese: "有 \(count) 个没有加入。")
         }
     }
 
     /// What VoiceOver says after the field is read. Nothing when it was empty.
     func announcement(_ outcome: PersonalWordsEditor.Outcome) -> String? {
         var parts: [String] = []
-        if outcome.added.count == 1 { parts.append(text("\(outcome.added[0]), adicionada.", "\(outcome.added[0]), added.")) }
+        if outcome.added.count == 1 { parts.append(text("\(outcome.added[0]), adicionada.", "\(outcome.added[0]), added.", chinese: "\(outcome.added[0])，已添加。")) }
         if outcome.added.count > 1 {
-            parts.append(text("\(outcome.added.count) palavras adicionadas.", "\(outcome.added.count) words added."))
+            parts.append(text("\(outcome.added.count) palavras adicionadas.", "\(outcome.added.count) words added.", chinese: "已添加 \(outcome.added.count) 个词。"))
         }
         if outcome.repeated.count == 1 {
-            parts.append(text("\(outcome.repeated[0]) já está na lista.", "\(outcome.repeated[0]) is already in the list."))
+            parts.append(text("\(outcome.repeated[0]) já está na lista.", "\(outcome.repeated[0]) is already in the list.", chinese: "\(outcome.repeated[0]) 已在列表中。"))
         }
         if outcome.repeated.count > 1 {
-            parts.append(text("\(outcome.repeated.count) já estavam na lista.", "\(outcome.repeated.count) were already in the list."))
+            parts.append(text("\(outcome.repeated.count) já estavam na lista.", "\(outcome.repeated.count) were already in the list.", chinese: "有 \(outcome.repeated.count) 个已在列表中。"))
         }
         if let refusal = outcome.refusal { parts.append(message(refusal)) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
