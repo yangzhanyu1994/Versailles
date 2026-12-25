@@ -85,6 +85,9 @@ public enum MiniCPMSpeechPolicy: Sendable {
 /// Desktop tools offered to MiniCPM-o 5.5. The model never executes them.
 public enum MiniCPMDesktopTools: Sendable {
     public static let performDesktopRequest = "perform_desktop_request"
+    /// Live MiniCPM-o 5.5 sessions have also emitted this name for the same desktop hand-off.
+    public static let runDesktopAction = "run_desktop_action"
+    public static let providerID = "minicpm-o-5.5"
 
     public static var declarations: [MiniCPMToolDeclaration] {
         [
@@ -96,13 +99,42 @@ public enum MiniCPMDesktopTools: Sendable {
         ]
     }
 
+    public static func isDesktopTool(_ name: String) -> Bool {
+        name == performDesktopRequest || name == runDesktopAction
+    }
+
     public static func requestText(from argumentsJSON: String) -> String? {
         guard let data = argumentsJSON.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let request = object["request"] as? String
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
-        let trimmed = request.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
+        for key in ["request", "action", "command", "instruction"] {
+            if let request = object[key] as? String {
+                let trimmed = request.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty { return trimmed }
+            }
+        }
+        return nil
+    }
+
+    /// A MiniCPM tool call is an explicit request from a session the person opened.
+    /// Without `.shortcut`, `Transcript` defaults to `.openMicrophone` and the router
+    /// sets the words aside as unaddressed talk.
+    public static func addressedTranscript(
+        request: String,
+        locale: String,
+        now: Date = Date(),
+        id: UUID = UUID()
+    ) -> Transcript {
+        Transcript(
+            id: id,
+            text: request,
+            isFinal: true,
+            locale: locale,
+            startedAt: now,
+            updatedAt: now,
+            providerID: providerID,
+            origin: .shortcut
+        )
     }
 }
 
@@ -123,7 +155,7 @@ public struct MiniCPMDesktopToolExecutor: MiniCPMToolExecuting {
         if let error = call.errorMessage, !error.isEmpty {
             return #"{"status":"error","message":"tool call parse failed"}"#
         }
-        guard call.name == MiniCPMDesktopTools.performDesktopRequest else {
+        guard MiniCPMDesktopTools.isDesktopTool(call.name) else {
             return #"{"status":"error","message":"unknown tool"}"#
         }
         guard let request = MiniCPMDesktopTools.requestText(from: call.argumentsJSON) else {

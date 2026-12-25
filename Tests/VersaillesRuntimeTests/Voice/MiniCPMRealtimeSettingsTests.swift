@@ -56,7 +56,32 @@ import VersaillesTestSupport
     @Test func desktopToolReadsTheRequest() {
         #expect(MiniCPMDesktopTools.requestText(from: #"{"request":"open Calculator"}"#) == "open Calculator")
         #expect(MiniCPMDesktopTools.requestText(from: #"{"request":"  "}"#) == nil)
+        #expect(MiniCPMDesktopTools.requestText(from: #"{"action":"open Calculator"}"#) == "open Calculator")
         #expect(MiniCPMDesktopTools.declarations.first?.name == "perform_desktop_request")
+        #expect(MiniCPMDesktopTools.isDesktopTool("run_desktop_action"))
+    }
+
+    @Test func desktopToolCallIsAddressedAndNotSetAside() {
+        let words = "the weather today"
+        let overheard = Transcript(
+            id: UUID(), text: words, isFinal: true, locale: "en-US",
+            startedAt: Date(timeIntervalSince1970: 0), updatedAt: Date(timeIntervalSince1970: 0),
+            providerID: MiniCPMDesktopTools.providerID
+        )
+        #expect(overheard.origin == .openMicrophone)
+        let ignored = FastPathEngine().evaluate(
+            transcript: overheard, sessionOpen: true, snapshot: nil, lastActionLine: nil)
+        #expect(ignored.reason == .notAddressed)
+
+        let addressed = MiniCPMDesktopTools.addressedTranscript(
+            request: words, locale: "en-US", now: Date(timeIntervalSince1970: 0))
+        #expect(addressed.origin == .shortcut)
+        #expect(addressed.origin != .openMicrophone)
+        #expect(addressed.isDeliberate)
+        let taken = FastPathEngine().evaluate(
+            transcript: addressed, sessionOpen: true, snapshot: nil, lastActionLine: nil)
+        #expect(taken.reason != .notAddressed)
+        #expect(taken.addressed)
     }
 
     @Test func apiKeyIsStoredBySecretRefNeverInDefaults() async throws {

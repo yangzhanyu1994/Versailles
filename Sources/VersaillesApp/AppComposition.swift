@@ -1359,10 +1359,7 @@ final class AppComposition {
                 case .en: locale = "en-US"
                 }
                 let tools = MiniCPMDesktopToolExecutor { [assembly] request in
-                    let now = Date()
-                    let transcript = Transcript(
-                        id: UUID(), text: request, isFinal: true, locale: locale,
-                        startedAt: now, updatedAt: now, providerID: "minicpm-o-5.5")
+                    let transcript = MiniCPMDesktopTools.addressedTranscript(request: request, locale: locale)
                     let before = Set(await assembly.journal.entries().map(\.id))
                     await current.runTurn(transcript: transcript)
                     let added = await assembly.journal.entries().filter { !before.contains($0.id) }
