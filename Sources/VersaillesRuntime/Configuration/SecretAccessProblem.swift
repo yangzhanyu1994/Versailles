@@ -43,7 +43,7 @@ public enum SecretAccessProblem: Hashable, Sendable {
     /// Short label for a provider row.
     public var shortLabelPtBR: String {
         switch self {
-        case .savedByAnotherBuild: return appText("Chave de outra versão", "Key from another version")
+        case .savedByAnotherBuild: return appText("Chave de outra versão", "Key from another version", chinese: "来自其他版本的密钥")
         case .keychainUnavailable: return appText("Chaves trancadas", "Keychain locked", chinese: "钥匙串已锁定")
         case .cancelled, .other: return appText("Sem acesso à chave", "No access to the key", chinese: "无法访问密钥")
         }

@@ -45,23 +45,22 @@ public struct ClaudeCodeRiskConsent: Sendable {
 /// The texts of the risk notice. True statements only: the risk is real and is never played down.
 public enum ClaudeCodeRiskNotice {
     public static func title(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
-        SpokenMessages.isPortuguese(preferredLanguages)
-            ? "Usar a sua assinatura do Claude"
-            : "Use your Claude subscription"
+        appText("Usar a sua assinatura do Claude", "Use your Claude subscription", chinese: "使用你的 Claude 订阅", preferredLanguages: preferredLanguages)
     }
 
     public static func body(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
-        SpokenMessages.isPortuguese(preferredLanguages)
-            ? "Usar a assinatura do Claude dentro de outros apps vai contra os termos atuais da Anthropic. A sua conta do Claude pode ser limitada ou suspensa. O Versailles não guarda nem vê o seu login: ele usa o Claude Code que você já tem instalado. Se preferir sem risco, use uma chave de API."
-            : "Using your Claude subscription inside other apps goes against Anthropic's current terms. Your Claude account may be limited or suspended. Versailles does not store or see your login: it uses the Claude Code you already have installed. If you prefer no risk, use an API key."
+        appText("Usar a assinatura do Claude dentro de outros apps vai contra os termos atuais da Anthropic. A sua conta do Claude pode ser limitada ou suspensa. O Versailles não guarda nem vê o seu login: ele usa o Claude Code que você já tem instalado. Se preferir sem risco, use uma chave de API.",
+                "Using your Claude subscription inside other apps goes against Anthropic's current terms. Your Claude account may be limited or suspended. Versailles does not store or see your login: it uses the Claude Code you already have installed. If you prefer no risk, use an API key.",
+                chinese: "在其他应用中使用 Claude 订阅违反 Anthropic 当前条款。你的 Claude 账户可能被限制或停用。Versailles 不会保存或查看你的登录信息：它使用你已安装的 Claude Code。如果不想承担风险，请改用 API 密钥。",
+                preferredLanguages: preferredLanguages)
     }
 
     public static func acceptButton(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
-        SpokenMessages.isPortuguese(preferredLanguages) ? "Entendo o risco e quero usar" : "I understand the risk and want to use it"
+        appText("Entendo o risco e quero usar", "I understand the risk and want to use it", chinese: "我了解风险并希望使用", preferredLanguages: preferredLanguages)
     }
 
     public static func cancelButton(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
-        SpokenMessages.isPortuguese(preferredLanguages) ? "Cancelar" : "Cancel"
+        appText("Cancelar", "Cancel", chinese: "取消", preferredLanguages: preferredLanguages)
     }
 }
 

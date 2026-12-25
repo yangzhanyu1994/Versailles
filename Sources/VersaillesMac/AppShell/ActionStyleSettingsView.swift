@@ -34,7 +34,7 @@ struct ActionStyleSettingsView: View {
         VStack(alignment: .leading, spacing: 18) {
             section(
                 title: appText("Como escrever", "How to Type", chinese: "输入方式"),
-                footnote: appText("Textos acima de 800 caracteres e apps que bloqueiam a inserção entram de uma vez pelo teclado.", "Text longer than 800 characters, and apps that block insertion, get the text all at once from the keyboard.")
+                footnote: appText("Textos acima de 800 caracteres e apps que bloqueiam a inserção entram de uma vez pelo teclado.", "Text longer than 800 characters, and apps that block insertion, get the text all at once from the keyboard.", chinese: "超过 800 个字符的文本，以及禁止插入的应用，会通过键盘一次性输入。")
             ) {
                 ForEach(TypingMode.allCases, id: \.self) { mode in
                     optionRow(
@@ -51,7 +51,7 @@ struct ActionStyleSettingsView: View {
 
             section(
                 title: appText("Onde agir", "Where to Act", chinese: "操作位置"),
-                footnote: appText("Se a ação precisar de teclado ou mouse, o app vem para a frente. Mexer no mouse ou teclado pausa o Versailles.", "If an action needs the keyboard or mouse, the app comes to the front. Using the mouse or keyboard pauses Versailles.")
+                footnote: appText("Se a ação precisar de teclado ou mouse, o app vem para a frente. Mexer no mouse ou teclado pausa o Versailles.", "If an action needs the keyboard or mouse, the app comes to the front. Using the mouse or keyboard pauses Versailles.", chinese: "如果操作需要键盘或鼠标，应用会切换到前台。使用鼠标或键盘会暂停 Versailles。")
             ) {
                 ForEach(ActionVisibility.allCases, id: \.self) { visibility in
                     optionRow(
@@ -159,8 +159,8 @@ extension TypingMode {
 
     var settingsSummaryPtBR: String {
         switch self {
-        case .fastTyping: appText("Escreve na tela em ritmo rápido para você acompanhar o texto aparecendo.", "Types on screen at a fast pace so you can watch the text appear.")
-        case .paste: appText("Insere o texto de uma vez sem digitar nem alterar sua área de transferência.", "Inserts the text all at once, without typing or changing your clipboard.")
+        case .fastTyping: appText("Escreve na tela em ritmo rápido para você acompanhar o texto aparecendo.", "Types on screen at a fast pace so you can watch the text appear.", chinese: "以较快速度在屏幕上输入，方便你看着文字出现。")
+        case .paste: appText("Insere o texto de uma vez sem digitar nem alterar sua área de transferência.", "Inserts the text all at once, without typing or changing your clipboard.", chinese: "一次性插入文本，不逐字输入，也不改动剪贴板。")
         }
     }
 
@@ -182,8 +182,8 @@ extension ActionVisibility {
 
     var settingsSummaryPtBR: String {
         switch self {
-        case .foreground: appText("Traz o app para a frente e mostra o cursor azul antes de clicar.", "Brings the app to the front and shows the blue pointer before clicking.")
-        case .background: appText("Age sem tirar o foco da sua janela nem mostrar o cursor sempre que possível.", "Acts without taking focus from your window or showing the pointer whenever possible.")
+        case .foreground: appText("Traz o app para a frente e mostra o cursor azul antes de clicar.", "Brings the app to the front and shows the blue pointer before clicking.", chinese: "先把应用切换到前台，并在点击前显示蓝色指针。")
+        case .background: appText("Age sem tirar o foco da sua janela nem mostrar o cursor sempre que possível.", "Acts without taking focus from your window or showing the pointer whenever possible.", chinese: "尽可能在不抢走当前窗口焦点、也不显示指针的情况下操作。")
         }
     }
 

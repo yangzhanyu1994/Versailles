@@ -14,7 +14,7 @@ import VersaillesRuntime
 /// Place it where the other providers have the API key field.
 struct ChatGPTSignInControl: View {
     let model: ChatGPTSignInModel
-    private let planNotice = appText("Você está usando seu plano do ChatGPT", "You're using your ChatGPT plan")
+    private let planNotice = appText("Você está usando seu plano do ChatGPT", "You're using your ChatGPT plan", chinese: "你正在使用自己的 ChatGPT 套餐")
     @State private var showPlanNotice = false
     @Environment(\.colorScheme) private var scheme
 
@@ -28,11 +28,11 @@ struct ChatGPTSignInControl: View {
                     HStack(spacing: 8) { signInButtons(hasAccount: lastEmail != nil) }
                     VStack(alignment: .leading, spacing: 6) { signInButtons(hasAccount: lastEmail != nil) }
                 }
-                Text(appText("O login abre no navegador. Use seu plano para gerar texto sem chave de API.", "Sign-in opens in your browser. Use your plan to generate text without an API key."))
+                Text(appText("O login abre no navegador. Use seu plano para gerar texto sem chave de API.", "Sign-in opens in your browser. Use your plan to generate text without an API key.", chinese: "登录会在浏览器中打开。使用你的套餐生成文本，无需 API 密钥。"))
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             case .waiting:
                 HStack {
-                    progress(appText("Continue no navegador…", "Continue in your browser…"))
+                    progress(appText("Continue no navegador…", "Continue in your browser…", chinese: "请在浏览器中继续…"))
                     Spacer(minLength: 4)
                     Button(appText("Cancelar login", "Cancel Sign-In", chinese: "取消登录")) { model.cancel() }
                         .accessibilityLabel(appText("Cancelar login do ChatGPT", "Cancel ChatGPT sign-in", chinese: "取消登录 ChatGPT"))
@@ -61,7 +61,7 @@ struct ChatGPTSignInControl: View {
                 SetupWarning(message: message)
             }
             if case .signedOut = model.phase {
-                Link(appText("Disponível para planos elegíveis do ChatGPT", "Available for eligible ChatGPT plans"), destination: ChatGPTSubscriptionError.eligibilityURL)
+                Link(appText("Disponível para planos elegíveis do ChatGPT", "Available for eligible ChatGPT plans", chinese: "适用于符合条件的 ChatGPT 套餐"), destination: ChatGPTSubscriptionError.eligibilityURL)
                     .font(.callout).buttonStyle(.link)
             }
         }
@@ -102,11 +102,11 @@ struct ChatGPTSignInControl: View {
     private var announcement: String {
         if let message = model.message { return message }
         switch model.phase {
-        case .loading: return appText("Verificando conta do ChatGPT.", "Checking ChatGPT account.")
-        case .signedOut: return appText("ChatGPT desconectado. Entrar com ChatGPT.", "ChatGPT disconnected. Sign in with ChatGPT.")
-        case .waiting: return appText("Continue o login do ChatGPT no navegador.", "Continue the ChatGPT sign-in in your browser.")
+        case .loading: return appText("Verificando conta do ChatGPT.", "Checking ChatGPT account.", chinese: "正在检查 ChatGPT 账户。")
+        case .signedOut: return appText("ChatGPT desconectado. Entrar com ChatGPT.", "ChatGPT disconnected. Sign in with ChatGPT.", chinese: "ChatGPT 未连接。请使用 ChatGPT 登录。")
+        case .waiting: return appText("Continue o login do ChatGPT no navegador.", "Continue the ChatGPT sign-in in your browser.", chinese: "请在浏览器中继续登录 ChatGPT。")
         case let .connected(email):
-            return email.map { appText("ChatGPT conectado como \($0).", "ChatGPT connected as \($0).") }
+            return email.map { appText("ChatGPT conectado como \($0).", "ChatGPT connected as \($0).", chinese: "已以 \($0) 连接 ChatGPT。") }
                 ?? appText("ChatGPT conectado.", "ChatGPT connected.", chinese: "已连接 ChatGPT。")
         }
     }

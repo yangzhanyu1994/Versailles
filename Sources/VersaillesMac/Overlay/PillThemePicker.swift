@@ -15,7 +15,7 @@ struct PillThemePicker: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(appText("Tema da barra", "Pill Theme", chinese: "悬浮窗主题")).font(.headline)
-                Text(appText("Escolha a aparência da pílula Dobra enquanto o Versailles está ativo. A mudança é imediata.", "Choose how the Dobra pill looks while Versailles is active. The change takes effect right away."))
+                Text(appText("Escolha a aparência da pílula Dobra enquanto o Versailles está ativo. A mudança é imediata.", "Choose how the Dobra pill looks while Versailles is active. The change takes effect right away.", chinese: "选择 Versailles 工作时悬浮窗的外观。更改会立即生效。"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -57,7 +57,7 @@ struct PillThemePicker: View {
                 }
             }
 
-            Text(appText("Com Reduzir Transparência ativado nos Ajustes do Sistema, Liquid Glass e Claro usam fundo sólido.", "With Reduce Transparency on in System Settings, Liquid Glass and Light use a solid background."))
+            Text(appText("Com Reduzir Transparência ativado nos Ajustes do Sistema, Liquid Glass e Claro usam fundo sólido.", "With Reduce Transparency on in System Settings, Liquid Glass and Light use a solid background.", chinese: "若在系统设置中打开了“降低透明度”，Liquid Glass 和浅色主题会改用实色背景。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

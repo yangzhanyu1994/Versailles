@@ -15,7 +15,8 @@ struct BrowserHistorySetupRow: View {
             Toggle(appText("Usar o histórico do navegador", "Use browser history", chinese: "使用浏览器历史记录"), isOn: $useBrowserHistory)
                 .toggleStyle(SetupSwitch()).font(.system(size: 13.5, weight: .semibold))
             Text(appText("Para abrir sites pelo nome. A leitura é só neste Mac e nada sai dele.",
-                         "To open sites by name. It is read only on this Mac, and nothing leaves it."))
+                         "To open sites by name. It is read only on this Mac, and nothing leaves it.",
+                         chinese: "用于按名称打开网站。只在这台 Mac 上读取，内容不会离开这台电脑。"))
                 .font(.caption).foregroundStyle(Color.setupSecondary)
         }
     }

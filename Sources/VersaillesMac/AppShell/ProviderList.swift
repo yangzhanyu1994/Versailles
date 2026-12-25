@@ -407,23 +407,9 @@ final class ProviderReorderCoordinator {
 }
 
 private extension ProviderGroupSection {
-    var localizedTitle: String {
-        if SpokenMessages.isPortuguese() { return title }
-        switch group {
-        case .decision: return "Decision"
-        case .text: return "Text"
-        case .voice: return "Voice"
-        }
-    }
+    var localizedTitle: String { group.titlePtBR }
 
-    var localizedExplanation: String {
-        if SpokenMessages.isPortuguese() { return explanation }
-        switch group {
-        case .decision: return "Understands your request, looks at the screen and decides what to do next."
-        case .text: return "Generates text for multi-step requests, such as writing and replying."
-        case .voice: return "Converts speech to text and text to speech."
-        }
-    }
+    var localizedExplanation: String { group.explanationPtBR }
 }
 
 struct ProviderList: View {
@@ -456,8 +442,7 @@ struct ProviderList: View {
     private var sections: [ProviderGroupSection] { model.providerSections }
 
     var body: some View {
-        let pt = SpokenMessages.isPortuguese()
-        let addTitle = pt ? "Adicionar provedor" : "Add provider"
+        let addTitle = appText("Adicionar provedor", "Add provider", chinese: "添加服务商")
         HStack {
             SetupTabs(options: sections.map { ($0.group, $0.localizedTitle) }, selection: $selection.group)
             Spacer()
@@ -501,7 +486,8 @@ struct ProviderList: View {
                     set: { local in model.perform { try await model.flow.setFastPathOnlyMode(local) } }
                 )).disabled(model.state.fastPathOnlyMode && !model.state.configuredDecisionKeyPresent)
                 Text(appText("Comandos simples, como abrir um app ou rolar a página, funcionam. Pedidos que precisam de um modelo, não. A transcrição e a voz são escolhidas à parte.",
-                             "Simple commands, like opening an app or scrolling the page, work. Requests that need a model don't. Transcription and voice are chosen separately."))
+                             "Simple commands, like opening an app or scrolling the page, work. Requests that need a model don't. Transcription and voice are chosen separately.",
+                             chinese: "打开应用、滚动页面这类简单指令仍可使用。需要模型的请求不行。转写和语音需另行选择。"))
                     .font(.caption).foregroundStyle(Color.setupSecondary).fixedSize(horizontal: false, vertical: true)
             }
             if let custom = selection.custom {
@@ -635,9 +621,8 @@ struct ProviderBadge: View {
 
     private var placeholder: String? {
         if entry.type == .claudeCodeSubscription {
-            let pt = SpokenMessages.isPortuguese()
-            guard entry.enabled else { return pt ? "Desativado" : "Disabled" }
-            return ClaudeCodeLabels.status(model.claudeState, portuguese: pt)
+            guard entry.enabled else { return appText("Desativado", "Disabled", chinese: "已停用") }
+            return ClaudeCodeLabels.status(model.claudeState)
         }
         guard entry.enabled else { return appText("Desativado", "Disabled", chinese: "已停用") }
         let subscription = entry.type == .chatGPTSubscription

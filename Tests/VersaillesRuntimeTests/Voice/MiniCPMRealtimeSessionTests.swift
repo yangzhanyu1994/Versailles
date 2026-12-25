@@ -175,6 +175,25 @@ private actor RecordingTools: MiniCPMToolExecuting {
         }
         #expect(await session.isPlaying == false)
         #expect(output.playCount() == 1)
+
+        socket.enqueue("""
+        {"type":"response.spoken.delta","steps":[{"kind":"text","text":" still going"}],"audio":"\(spoken)","sample_rate":24000}
+        """)
+        var staleSpins = 0
+        try await waitUntil {
+            staleSpins += 1
+            input.deliver(pcmChunk(samples: 16_000, amplitude: 0))
+            return staleSpins > 40
+        }
+        #expect(output.playCount() == 1)
+        #expect(await session.isPlaying == false)
+
+        socket.enqueue(#"{"type":"response.think.begin"}"#)
+        socket.enqueue("""
+        {"type":"response.spoken.delta","steps":[{"kind":"text","text":"Opening Chrome"}],"audio":"\(spoken)","sample_rate":24000}
+        """)
+        try await waitUntil { output.playCount() >= 2 }
+        #expect(await session.isPlaying == true)
         await session.stop()
     }
 }

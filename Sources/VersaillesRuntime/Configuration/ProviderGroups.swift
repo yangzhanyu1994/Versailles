@@ -24,11 +24,11 @@ public enum ProviderFunctionGroup: String, CaseIterable, Hashable, Codable, Send
     public var explanationPtBR: String {
         switch self {
         case .decision:
-            return appText("É o que torna o app funcional: entende o pedido, olha a tela e decide o próximo passo.", "It's what makes the app work: it understands the request, looks at the screen, and decides the next step.")
+            return appText("É o que torna o app funcional: entende o pedido, olha a tela e decide o próximo passo.", "It's what makes the app work: it understands the request, looks at the screen, and decides the next step.", chinese: "它让应用真正可用：理解你的请求、查看屏幕并决定下一步。")
         case .text:
-            return appText("Gera texto em pedidos de vários passos, como escrever e responder.", "Generates text for requests with several steps, such as writing and replying.")
+            return appText("Gera texto em pedidos de vários passos, como escrever e responder.", "Generates text for requests with several steps, such as writing and replying.", chinese: "为多步骤请求生成文本，例如撰写和回复。")
         case .voice:
-            return appText("Transforma fala em texto e texto em fala.", "Turns speech into text and text into speech.")
+            return appText("Transforma fala em texto e texto em fala.", "Turns speech into text and text into speech.", chinese: "把语音转成文字，再把文字转成语音。")
         }
     }
 

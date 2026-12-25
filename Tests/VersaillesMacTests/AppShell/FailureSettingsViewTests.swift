@@ -12,7 +12,7 @@ struct FailureSettingsViewTests {
         let model = FailureReportingModel(
             directory: FileManager.default.temporaryDirectory.appending(path: suite), defaults: defaults, version: "1"
         )
-        let words = FailureCopy(portuguese: FailureReportStrings.isPortuguese([language]))
+        let words = FailureCopy(preferredLanguages: [language])
         return FailureSettingsView(model: model, words: words, store: defaults)
     }
 

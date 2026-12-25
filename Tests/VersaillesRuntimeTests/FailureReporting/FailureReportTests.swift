@@ -179,6 +179,7 @@ struct FailureReportTests {
         let english = ["en-US", "pt-BR"]
         #expect(FailureReportStrings.consentTitle(preferredLanguages: portuguese) == "Guardar um registro de erros neste Mac?")
         #expect(FailureReportStrings.consentTitle(preferredLanguages: english) == "Keep an error log on this Mac?")
+        #expect(FailureReportStrings.consentTitle(preferredLanguages: ["zh-Hans"]) == "要在这台 Mac 上保留错误日志吗？")
         #expect(FailureReportStrings.consentBody(preferredLanguages: portuguese) == "Só detalhes técnicos. Nada sai do Mac sozinho.")
         #expect(FailureReportStrings.consentBody(preferredLanguages: english) == "Technical details only. Nothing leaves this Mac on its own.")
         #expect(FailureReportStrings.reportAction(preferredLanguages: english) == "Report a problem")

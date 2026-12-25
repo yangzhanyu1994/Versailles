@@ -63,6 +63,9 @@ public actor MiniCPMRealtimeSession {
     private var lastJPEG: Data?
     private var handledTools: Set<String> = []
     private var spokenText = ""
+    /// After barge-in, late PCM from the interrupted spoken turn is dropped until that turn ends
+    /// or a new thought begins. The FC duplex protocol has no documented response.cancel.
+    private var dropInterruptedSpeech = false
     /// Consecutive microphone chunks above the barge-in threshold, and their sample count.
     private var bargeInChunks = 0
     private var bargeInSamples = 0
@@ -186,6 +189,8 @@ public actor MiniCPMRealtimeSession {
                         bargeInChunks = 0
                         bargeInSamples = 0
                         await interruptPlayback()
+                        dropInterruptedSpeech = true
+                        spokenText = ""
                         eventsContinuation.yield(.interrupted)
                         await dependencies.overlay?.show(state: .listening, detail: nil)
                     }
@@ -278,10 +283,13 @@ public actor MiniCPMRealtimeSession {
     private func handle(_ event: MiniCPMRealtimeEvent) async {
         switch event {
         case .queueDone, .created, .unknown, .unitStarted, .unitCommitted,
-             .thinkBegin, .thinkDelta, .thinkEnd, .toolCallBegin, .toolCallDelta,
+             .thinkDelta, .thinkEnd, .toolCallBegin, .toolCallDelta,
              .nonSpokenEnd:
             break
+        case .thinkBegin:
+            dropInterruptedSpeech = false
         case .spokenDelta(let text, let audio, let sampleRate):
+            guard !dropInterruptedSpeech else { break }
             if !text.isEmpty {
                 spokenText += text
                 await dependencies.overlay?.show(state: .thinking, detail: spokenText)
@@ -290,6 +298,14 @@ public actor MiniCPMRealtimeSession {
                 await play(audio: audio, sampleRate: sampleRate)
             }
         case .spokenEnd(let reason, let fullText):
+            if dropInterruptedSpeech {
+                dropInterruptedSpeech = false
+                spokenText = ""
+                if reason == "listen" {
+                    await dependencies.overlay?.show(state: .listening, detail: nil)
+                }
+                break
+            }
             if let fullText, !fullText.isEmpty { spokenText = fullText }
             if reason == "listen" {
                 spokenText = ""

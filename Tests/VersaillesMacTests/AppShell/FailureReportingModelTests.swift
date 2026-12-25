@@ -63,6 +63,7 @@ struct FailureReportingModelTests {
         #expect(FailureDraft.sender(endpoint: nil) == nil)
         #expect(FailureDraft.sender(endpoint: URL(string: "http://example.com")) == nil)
         #expect(FailureDraft.sender(endpoint: URL(string: "https://example.com/report")) != nil)
-        #expect(FailureCopy(portuguese: true).error != FailureCopy(portuguese: false).error)
+        #expect(FailureCopy(preferredLanguages: ["pt-BR"]).error != FailureCopy(preferredLanguages: ["en"]).error)
+        #expect(FailureCopy(preferredLanguages: ["zh-Hans"]).error == "无法完成该操作，请重试。")
     }
 }
