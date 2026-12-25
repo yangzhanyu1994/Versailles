@@ -583,7 +583,7 @@ struct NewProviderMenu: View {
 }
 
 /// Presentation-only labels for a provider row. Does not change which provider runs.
-enum ProviderRowPresentation {
+enum ProviderRowLabels {
     static func enabledLabel(_ enabled: Bool) -> String {
         enabled
             ? appText("Ativado", "Enabled", chinese: "已启用")
@@ -599,20 +599,6 @@ enum ProviderRowPresentation {
             ? appText("Principal", "Primary", chinese: "主用")
             : appText("Reserva \(index)", "Backup \(index)", chinese: "备用 \(index)")
     }
-
-    /// The first enabled provider of the same kind, unless MiniCPM-o 5.5 owns the voice path.
-    static func isActive(
-        _ entry: ConfiguredProvider,
-        in section: ProviderGroupSection,
-        minicpmVoiceActive: Bool
-    ) -> Bool {
-        guard entry.enabled else { return false }
-        if section.group == .voice && minicpmVoiceActive { return false }
-        return section.entries
-            .map(\.provider)
-            .first { $0.enabled && $0.effectiveKind == entry.effectiveKind }?
-            .id == entry.id
-    }
 }
 
 private struct ProviderStatePill: View {
@@ -621,13 +607,13 @@ private struct ProviderStatePill: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(ProviderRowPresentation.enabledLabel(enabled))
+            Text(ProviderRowLabels.enabledLabel(enabled))
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background((enabled ? Color.green : Color.secondary).opacity(0.16), in: Capsule())
             if active {
-                Text(ProviderRowPresentation.activeLabel())
+                Text(ProviderRowLabels.activeLabel())
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -758,10 +744,19 @@ private struct ProviderRow: View {
         let claude = entry.type == .claudeCodeSubscription
         let configure = appText("Configurar", "Configure", chinese: "配置")
         let modelName = claude ? ClaudeCodeLabels.model(entry.model) : entry.model
+        let unavailable = ProviderRowPresentation.unavailableIDs(
+            issues: model.issues,
+            chatGPTConnected: model.chatGPT.isConnected,
+            chatGPTPending: model.chatGPT.phase == .waiting || model.chatGPT.phase == .loading,
+            claudeCodeReady: model.claudeState == .ready,
+            providers: section.entries.map(\.provider)
+        )
         let active = ProviderRowPresentation.isActive(
-            entry, in: section, minicpmVoiceActive: model.minicpmSettings.enabled)
+            entry, in: section, minicpmVoiceActive: model.minicpmSettings.enabled, unavailableIDs: unavailable)
         let listingError = model.modelListErrors[entry.id]
         let connectionError = entry.enabled ? model.connectionError(for: entry.id) : nil
+        let voiceIssue = section.group == .voice && model.issues.contains { $0.providerID == entry.id }
+        let showBadge = section.group != .voice || voiceIssue
         let showAccountBelow = entry.type == .chatGPTSubscription && listingError == nil && connectionError == nil
         let offsetY = reorder.offsetY(for: entry.id, at: rowIndex)
         let lift = reorder.liftProgress(for: entry.id)
@@ -782,10 +777,10 @@ private struct ProviderRow: View {
                                 Text(name).font(.headline).lineLimit(1).help(name)
                                 ProviderStatePill(enabled: entry.enabled, active: active)
                             }
-                            Text(ProviderRowPresentation.roleLabel(index: visualIndex) + " · " + modelName)
+                            Text(ProviderRowLabels.roleLabel(index: visualIndex) + " · " + modelName)
                                 .font(.callout).foregroundStyle(Color.setupSecondary).lineLimit(1)
                         }.frame(maxWidth: .infinity, alignment: .leading)
-                        if !showAccountBelow {
+                        if !showAccountBelow, showBadge {
                             ProviderBadge(model: model, entry: entry)
                                 .frame(maxWidth: entry.type == .chatGPTSubscription ? 135 : nil, alignment: .trailing)
                         }
@@ -930,10 +925,14 @@ private struct ProviderEditor: View {
                 Text(entry.displayName ?? entry.type.defaultDisplayName).font(.headline)
                 Spacer()
                 ProviderStatePill(enabled: entry.enabled, active: false)
-                Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: $fields.entry.enabled)
+                Toggle(appText("Ativo", "Enabled", chinese: "已启用"), isOn: Binding(
+                    get: { draft.entry.enabled },
+                    set: { draft.persistEnabled($0, model: model) }
+                )).disabled(model.busy)
             }
             if fields.key.isEmpty && entry == fields.original {
-                if entry.type != .chatGPTSubscription {
+                if entry.type != .chatGPTSubscription,
+                   entry.functionGroup != .voice || model.issues.contains(where: { $0.providerID == entry.id }) {
                     ProviderBadge(model: model, entry: entry)
                 }
                 if entry.enabled, let error = model.connectionError(for: entry.id) {
@@ -997,6 +996,13 @@ private struct ProviderEditor: View {
             if entry.needsPaidTest {
                 realCall(entry)
             }
+            Button(appText("Remover", "Remove", chinese: "移除")) {
+                model.perform {
+                    try await model.removeProvider(entry.id)
+                    done()
+                }
+            }
+            .disabled(model.busy)
         }.dobraSurface().onDisappear { draft.key = "" }
     }
 
@@ -1016,7 +1022,7 @@ private struct ProviderEditor: View {
 final class ProviderDraft {
     enum Operation { case save, test, paidJev }
 
-    let original: ConfiguredProvider
+    var original: ConfiguredProvider
     var entry: ConfiguredProvider
     var key = ""
 
@@ -1027,6 +1033,25 @@ final class ProviderDraft {
 
     var draftKey: Secret? {
         entry.type == .chatGPTSubscription || key.isEmpty ? nil : Secret(key)
+    }
+
+    /// Saves only the enabled flag so leaving with List keeps the toggle, without
+    /// writing an unsaved key or other draft fields.
+    func persistEnabled(_ enabled: Bool, model: ShellModel) {
+        guard model.ready, !model.busy else { return }
+        let previous = entry.enabled
+        entry.enabled = enabled
+        var saved = original
+        saved.enabled = enabled
+        model.perform { [self] in
+            do {
+                try await model.save(saved)
+                original.enabled = enabled
+            } catch {
+                entry.enabled = previous
+                throw error
+            }
+        }
     }
 
     func submit(_ operation: Operation, model: ShellModel, done: @escaping () -> Void) {
