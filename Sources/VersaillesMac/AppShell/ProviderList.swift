@@ -527,14 +527,16 @@ struct ProviderList: View {
                     value: entries.map(\.provider.id)
                 )
                 if section.entries.count > 1 {
-                    Text(pt ? "Arraste pela alça ou use as setas para ordenar as reservas."
-                         : "Drag the handle or use the arrow keys to reorder backups.")
+                    Text(appText("Arraste pela alça ou use as setas para ordenar as reservas.",
+                                 "Drag the handle or use the arrow keys to reorder backups.",
+                                 chinese: "拖动手柄或使用方向键调整备用顺序。"))
                         .font(.caption).foregroundStyle(Color.setupSecondary)
                 }
             }
             if !onboarding {
-                Text(pt ? "Provedores de decisão e geração podem receber seu comando, textos e imagens da tela."
-                     : "Decision and text providers may receive your command, text and images from your screen.")
+                Text(appText("Provedores de decisão e geração podem receber seu comando, textos e imagens da tela.",
+                             "Decision and text providers may receive your command, text and images from your screen.",
+                             chinese: "决策和文本服务商可能会收到你的指令、文字和屏幕截图。"))
                     .font(.callout).foregroundStyle(Color.setupSecondary)
             }
         }
